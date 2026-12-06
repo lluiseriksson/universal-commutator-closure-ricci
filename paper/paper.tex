@@ -1,0 +1,577 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=green!45!black,urlcolor=blue!60!black]{hyperref}
+
+\geometry{margin=2.3cm}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\BE}{\mathrm{BE}}
+\newcommand{\cb}{\mathrm{cb}}
+\newcommand{\ad}{\operatorname{ad}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\spanop}{\operatorname{span}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\su}{\mathfrak{su}}
+\newcommand{\so}{\mathfrak{so}}
+\newcommand{\gfrak}{\mathfrak{g}}
+
+\title{\textbf{Universal Degree-2 Commutator-Closure Criterion for Complete Bakry--\'Emery Finiteness, Exact All-$(N,\lambda)$ $\su(N)$ Cartan--Berger Curvature, $\so(N)$ Three-Level Spectrum with $D_4$ Triality, and Constructive Milnor Saturation}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{December 6, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish four exact structural theorems for the complete Bakry--\'Emery Ricci curvature $\kappa_{\BE}^{\cb}(\mathcal{L})$ of finite-dimensional self-adjoint double-commutator Lindbladians $\mathcal{L}_{\mathcal{H},w}(X) = -\sum_{a=1}^{m} w_a [H_a,[H_a,X]]$ ($H_a = H_a^* \in M_d(\C)$, $w_a > 0$), resolving both the general finiteness obstruction beyond Lie algebras and the exact higher-rank curvature laws left open in \cite{ErikssonC14}.
+First (Theorem~\ref{thm:closure}), without any Lie-algebra or linear-independence hypothesis, we prove the exact algebraic equivalence
+\[
+  \kappa_{\BE}^{\cb}(\mathcal{L}_{\mathcal{H},w}) > -\infty
+  \iff
+  \bigl[C_{\mathcal{H},w},\, H_a\bigr] \in \mathcal{S}_2(\mathcal{H}) \quad \forall\, a=1,\dots,m,
+\]
+where $C_{\mathcal{H},w} := \sum_{a=1}^m w_a H_a^2$ and $\mathcal{S}_2(\mathcal{H}) := \spanop_{\C}\{I_d, H_a, H_a H_b\}$. Immediate consequences include unconditional finiteness for all Pauli-word and involution Lindbladians ($H_a^2 = I_d$), generic collapse to $-\infty$ for two-jump systems in $d \ge 3$, and a complete Cartan-free classification across classical and exceptional Lie irreps—including survival on $\so(N)$ vector representations for all $N \ge 4$, $\su(4)$ $\Lambda^2(\C^4)$, and the exceptional $\gfrak_2$ fundamental $\mathbf{7}$, alongside collapse on $\su(2)$ spin $j \ge 1$, $\Sym^2(\C^3)$, and adjoint representations.
+Second (Theorem~\ref{thm:suN_berger}), we determine $\kappa_{\BE}^{\cb}(\mathcal{L}_{\su(N),\lambda}^{\mathrm{fund}})$ for all $N \ge 2$ and all Cartan weights $\lambda \ge 0$ as the exact smaller root of an explicit universal quadratic $P_{N,\lambda}(\kappa)=0$, strictly enclosed in $(\frac{N}{2}-1+\frac{2}{N}, \frac{N+2}{2})$, specializing at $(N=4,\lambda=2)$ to $\frac{33-3\sqrt{17}}{8}$ (solving Open Problem~3 of \cite{ErikssonC14}).
+Third (Theorem~\ref{thm:soN_3level}), via the complete $O(N)$-isotypic decomposition of $M_N(\C)\otimes \C^N$, we derive the exact all-$N$ three-level spectrum of $\mathcal{L}_{\so(N)}^{\mathrm{vec}}$ ($\Lambda^3$, Hook $V_{(2,1)}$, and Vector $V_1$), proving a sharp double phase crossing at $N=3$ ($\frac{1}{4}$), $N=4$ ($\frac{3}{2}$), and $N \ge 5$ ($\frac{N^2-2N+16}{4N}$, exceeding bi-invariant Milnor curvature $\frac{N-2}{4}$ by $\frac{4}{N}$), together with exact $D_4 = \so(8)$ triality $\mathbf{8}_v \cong \mathbf{8}_s \cong \mathbf{8}_c$ ($\kappa_{\mathrm{iso}} = 2$, $\kappa_{\mathrm{subR}} = \frac{3}{2}$).
+Fourth (Theorems~\ref{thm:torus_berger_milnor}--\ref{thm:adjoint_saturation}), we derive the exact Milnor Ricci spectrum of the flag fibration $T^{N-1}\hookrightarrow \mathrm{SU}(N)\to \mathrm{SU}(N)/T^{N-1}$ and prove a constructive Bochner--Levi-Civita saturation theorem: whenever $\mathcal{S}_2(\pi)$ has the quadratic Casimir as its sole linear relation and $\ker(H_k)\neq \{0\}$, $\kappa_{\BE}^{\cb}(\mathcal{L}_{\pi,w}) = \lambda_{\min}(\Ric_g)$ for \emph{every} diagonal metric $w > 0$—certified over $\Q(i)$ on $\ad(\su(2))$ and $\ad(\su(3))$ (with numerical rank-$135/136$ confirmation on $\ad(\su(4))$)—whereas even zero-triality $\Sym^3(\C^3)=\mathbf{10}$ exhibits strict quantum excess ($\kappa_{\mathrm{iso}} = \frac{9}{10} > \frac{3}{4}$).
+All core algebraic identities, rank-1 PSD squares, and universal brackets are machine-checked in standalone zero-Mathlib Lean~4.36.0 (12 theorems, \texttt{-DwarningAsError=true}, zero \texttt{sorry}) and paired with a zero-float rational $\Q(i)$ verification suite.
+\end{abstract}
+
+\section{Introduction and Summary of Main Results}
+\label{sec:intro}
+
+The Bakry--\'Emery $\Gamma_2$-calculus \cite{BakryEmery1985} characterizes Ricci curvature lower bounds on Riemannian manifolds and Markov semigroups via the second-order carr\'e du champ inequality $\Gamma_2(f,f) \ge \kappa\,\Gamma(f,f)$. On compact Lie groups equipped with left-invariant Riemannian metrics, Milnor's classical formula \cite{Milnor1976} computes the Ricci tensor directly from the structure constants; conversely, in sub-Riemannian (bracket-generating, non-elliptic) regimes such as the Heisenberg group and degenerate Berger spheres, Juillet \cite{Juillet2009} and Baudoin--Garofalo \cite{BaudoinGarofalo2017} showed that classical Bakry--\'Emery curvature collapses to $-\infty$.
+
+In noncommutative probability and open quantum systems, Carlen--Maas \cite{CarlenMaas2017}, Gao--Junge--LaRacuente \cite{GaoJungeLaRacuente2020}, Wirth--Zhang \cite{WirthZhang2021,WirthZhang2023}, and Brannan--Gao--Junge \cite{BrannanGaoJunge2022} developed the \emph{completely bounded} (complete) Bakry--\'Emery curvature $\kappa_{\BE}^{\cb}(\mathcal{L})$ for quantum Markov semigroups (QMS), whose positivity implies tensor-stable modified logarithmic Sobolev inequalities (CMLSI) and Wasserstein contraction. In our companion work \cite{ErikssonC14}, we established the \emph{Quantum Milnor Law} $\kappa_{\BE}^{\cb}(\mathcal{L}_{\pi,g}) \ge \lambda_{\min}(\Ric_g)$ for compact Lie-algebra Lindbladians, discovered exact spin-parity dichotomies on $\su(2)$ Berger spheres (with finite sub-Riemannian curvature $\kappa=1$ on spin $j=\frac{1}{2}$ versus collapse to $-\infty$ for all $j \ge 1$), and proved isotropic and Cartan-free fundamental $\su(N)$ laws while leaving open:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item What exact algebraic criterion separates finite complete Bakry--\'Emery curvature from collapse to $-\infty$ for \emph{arbitrary} double-commutator Lindbladians (beyond Lie algebras and across arbitrary representations)?
+  \item What is the exact closed-form curvature curve $\kappa_{\BE}^{\cb}(\mathcal{L}_{\su(N),\lambda}^{\mathrm{fund}})$ for all $N \ge 2$ and all Cartan weights $\lambda \ge 0$ (Open Problem~3 of \cite{ErikssonC14}, spotlighting $(N=4,\lambda=2)$)?
+  \item What are the exact all-$N$ laws for orthogonal Lie algebras $\so(N)$ (including $D_4 = \so(8)$ triality) and higher-rank flag fibrations $T^{N-1} \hookrightarrow \mathrm{SU}(N) \to \mathrm{SU}(N)/T^{N-1}$, and which structural invariant determines when an irrep saturates Milnor's classical curvature versus exhibiting strict quantum excess?
+\end{enumerate}
+
+This paper resolves all three questions with four exact structural theorems, backed by dual machine verification in Lean~4.36.0 and pure rational $\Q(i)$ arithmetic:
+
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Theorem~\ref{thm:closure} (Universal Degree-2 Commutator-Closure Criterion).} For \emph{any} finite collection $\mathcal{H} = \{H_a\}_{a=1}^m$ of Hermitian $d\times d$ matrices with arbitrary positive weights $w_a > 0$ (no Lie-algebra closure and no linear-independence assumption), $\kappa_{\BE}^{\cb}(\mathcal{L}_{\mathcal{H},w}) > -\infty$ if and only if $[C_{\mathcal{H},w}, H_a] \in \mathcal{S}_2(\mathcal{H})$ for all $a=1,\dots,m$, where $C_{\mathcal{H},w} = \sum_a w_a H_a^2$ and $\mathcal{S}_2(\mathcal{H}) = \spanop_{\C}\{I_d, H_a, H_a H_b\}$. This single 10-line theorem subsumes all known Lie and non-Lie finiteness/collapse phenomena, guarantees unconditional finiteness for all Pauli-word Lindbladians, explains generic 2-jump collapse in $d \ge 3$, and classifies Cartan-free Lie irreps including $\so(N)$ vector ($N \ge 4$), $\su(4)$ $\Lambda^2(\C^4)$, and exceptional $\gfrak_2$ fundamental $\mathbf{7}$.
+  \item \textbf{Theorem~\ref{thm:suN_berger} (All-$(N,\lambda)$ Fundamental $\su(N)$ Cartan--Berger Law).} For every $N \ge 2$ and $\lambda \ge 0$, $\kappa_{\BE}^{\cb}(\mathcal{L}_{\su(N),\lambda}^{\mathrm{fund}})$ is the exact smaller root of the explicit universal quadratic $P_{N,\lambda}(\kappa)=0$, strictly bracketed by $\frac{N}{2} - 1 + \frac{2}{N} < \kappa_-(N,\lambda) < \frac{N+2}{2}$ for all $\lambda > 0$, recovering $\lambda=0$, $\lambda=1$, the Berger qubit $N=2$, the exact root $\frac{33 - 3\sqrt{17}}{8}$ at $(N=4,\lambda=2)$, and $\lim_{\lambda\to\infty}\kappa_-(N,\lambda) = \frac{N+2}{2}$.
+  \item \textbf{Theorem~\ref{thm:soN_3level} (All-$N$ $\so(N)$ Vector Three-Level Spectrum \& $D_4$ Triality).} Under $O(N)$, $M_N(\C)\otimes \C^N$ decomposes orthogonally into $\C I \otimes V_1$, $\Sym^3_0$ (pure $\ker Q_1$ with $Q_2 > 0$), and exactly three finite generalized eigenvalue levels: $\Lambda^3$ ($\frac{5N-14}{4}$), Hook $V_{(2,1)}$ ($\frac{5N^2-12N-8}{4(N-2)}$), and Vector $V_1$ ($\frac{N^2-2N+16}{4N}$). Their minimum exhibits a sharp double phase crossing ($N=3 \mapsto \frac{1}{4}$, $N=4 \mapsto \frac{3}{2}$, $N \ge 5 \mapsto \frac{N^2-2N+16}{4N}$, strictly exceeding bi-invariant Milnor $\frac{N-2}{4}$ by $\frac{4}{N}$), and $D_4$ triality locks $\mathbf{8}_v \cong \mathbf{8}_s \cong \mathbf{8}_c$ at $\kappa_{\mathrm{iso}} = 2$ and $\kappa_{\mathrm{subR}} = \frac{3}{2}$.
+  \item \textbf{Theorems~\ref{thm:torus_berger_milnor}--\ref{thm:adjoint_saturation} (Torus--Berger Flag-Fibration Milnor Law, Constructive Adjoint Saturation, and Non-Adjoint Excess).} For $T^{N-1}\hookrightarrow \mathrm{SU}(N)\to \mathrm{SU}(N)/T^{N-1}$, exact Milnor Ricci eigenvalues are $\Ric_{\mathrm{Cartan}}(\lambda)=\frac{N}{4\lambda}$ and $\Ric_{\mathrm{root}}(\lambda)=\frac{N+2}{4}-\frac{1}{2\lambda}$. We prove a constructive Bochner--Levi-Civita saturation theorem: whenever $\{I, H_a, \frac{1}{2}\{H_a,H_b\}\}$ has the quadratic Casimir as its unique linear relation and $\ker(H_k)\neq \{0\}$, an explicit tensor $Z^{(k)}$ realizes $Q_2(Z^{(k)})/Q_1(Z^{(k)}) = \Ric_g(e_k)$ for \emph{every} diagonal metric $w > 0$, proving $\kappa_{\BE}^{\cb}(\mathcal{L}_{\ad,w}) = \lambda_{\min}(\Ric_g)$ for every diagonal metric $w > 0$ on $\ad(\su(2))$ and $\ad(\su(3))$ (certified over $\Q(i)$, with numerical rank-$135/136$ confirmation on $\ad(\su(4))$). By contrast, extra quadratic relations in $\mathcal{S}_2(\pi)$ obstruct the Bochner witness and produce strict quantum excess even on zero-triality $\Sym^3(\C^3)=\mathbf{10}$ ($\kappa_{\mathrm{iso}} = \frac{9}{10} > \frac{3}{4}$).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Verification boundary between analytical proofs in this paper, Layer-1 Lean~4.36.0 formalization (\texttt{Init}-only, \texttt{-DwarningAsError=true}), and Layer-2 zero-float $\Q(i)$ verification.}
+\label{tab:verification_boundary}
+\begin{tabular}{@{}p{3.4cm}p{4.3cm}p{3.7cm}p{3.4cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Analytical Proof (Paper)} & \textbf{Lean~4.36.0 (Layer 1)} & \textbf{Zero-Float $\Q(i)$ (Layer 2)} \\
+\midrule
+Thm.~\ref{thm:closure} (Commutator closure) & Complete iff proof (all $d, m, w$) + Corollaries~\ref{cor:pauli}--\ref{cor:cartan_free} & Thms.~1--2 (cross-leak $<0$; $\so(N)$ $\{A_{01},A_{02}\}=\{A_{13},A_{23}\}$) & Suite~1: 10 exact cases (incl.\ non-Lie LD, Pauli, $\Lambda^2$, $\gfrak_2\ \mathbf{7}$) \\
+Thm.~\ref{thm:suN_berger} ($\su(N)$ Cartan--Berger) & Full $U(1)^N\times S_N$ reduction + global sector dominance & Thms.~3--7 (all-$(N,\lambda)$ det, bracket, specs, dominance, asymptotics) & Suite~2: full $N^3\times N^3$ ($N=2,3$) + Sector~(d) $N=2..6$ + $(4,2)$ \\
+Thm.~\ref{thm:soN_3level} ($\so(N)$ 3-level \& $D_4$) & Full $O(N)$ 5-block reduction + $D_4$ triality & Thms.~8--10, 12 (all-$N$ $V_1$/Hook rank-1 PSD, crossings, $4/N$ excess) & Suite~3: full $27\times 27$ ($N=3$) + 5 blocks $N=3..6$ + $D_4$ $\mathbf{8}_{v,s,c}$ \\
+Thms.~\ref{thm:torus_berger_milnor}--\ref{thm:adjoint_saturation} (Milnor \& saturation) & All-$N$ Milnor flag formula + Bochner--Levi-Civita saturation theorem & Thm.~11 (all-$(N,\lambda)$ Milnor regime split) & Suites~4--5: Milnor $N=2..4$, exact $\ad(\su(2,3))$ saturation, $\mathbf{6}$ \& $\mathbf{10}$ excess \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Preliminaries: Matrix Forms \texorpdfstring{$(Q_1, Q_2)$}{(Q1, Q2)} of Complete Bakry--\'Emery Curvature}
+\label{sec:prelim}
+
+Let $d \ge 2$, let $\mathcal{H} = \{H_a\}_{a=1}^{m} \subset M_d(\C)$ be a finite family of Hermitian matrices ($H_a = H_a^*$), and let $w = (w_1, \dots, w_m) \in (0,\infty)^m$. The associated self-adjoint double-commutator Lindbladian on $M_d(\C)$ is
+\begin{equation}
+\label{eq:lindbladian}
+  \mathcal{L}_{\mathcal{H}, w}(X) := -\sum_{a=1}^{m} w_a \bigl[H_a, [H_a, X]\bigr],
+\end{equation}
+which generates a unital, tracial, self-adjoint quantum Markov semigroup $P_t = e^{t\mathcal{L}_{\mathcal{H},w}}$ on $(M_d(\C), \tau)$. Its first and second carr\'e du champ sesquilinear forms are
+\begin{align}
+  \Gamma(X, Y) &:= \frac{1}{2}\Bigl(\mathcal{L}(X^* Y) - \mathcal{L}(X)^* Y - X^* \mathcal{L}(Y)\Bigr) = \sum_{a=1}^{m} w_a [H_a, X]^* [H_a, Y], \\
+  \Gamma_2(X, Y) &:= \frac{1}{2}\Bigl(\mathcal{L}\bigl(\Gamma(X, Y)\bigr) - \Gamma\bigl(\mathcal{L}(X), Y\bigr) - \Gamma\bigl(X, \mathcal{L}(Y)\bigr)\Bigr).
+\end{align}
+Following \cite{GaoJungeLaRacuente2020,WirthZhang2021,BrannanGaoJunge2022,ErikssonC14}, $\mathcal{L}_{\mathcal{H},w}$ satisfies the complete Bakry--\'Emery gradient estimate $\mathrm{BE}_{\cb}(\kappa)$ if for every ancilla dimension $n \ge 1$ and every $X = (X_{ij}) \in M_n(M_d(\C))$, the block matrix $[\Gamma_2(X_{ij}, X_{kl})] \ge \kappa [\Gamma(X_{ij}, X_{kl})]$ in $M_n(M_d(\C))_+$. The optimal curvature is $\kappa_{\BE}^{\cb}(\mathcal{L}_{\mathcal{H},w}) := \sup\{\kappa \in \R : \mathrm{BE}_{\cb}(\kappa)\text{ holds}\} \in [-\infty, \infty)$.
+
+By Choi positivity and standard vectorization (see \cite{WirthZhang2021,ErikssonC14}), $\mathrm{BE}_{\cb}(\kappa)$ holds if and only if $Q_2 \ge \kappa Q_1$ as Hermitian forms on the finite-dimensional Hilbert space $\mathcal{V}_d := M_d(\C) \otimes \C^d$ (dimension $d^3$). Identifying any $z = \sum_j X_j \otimes v_j \in M_d(\C) \otimes \C^d$ with its associated linear map $\Phi_z : M_d(\C) \to \C^d$,
+\begin{equation}
+\label{eq:Phi_z}
+  \Phi_z(A) := \sum_j X_j A v_j \in \C^d \qquad (A \in M_d(\C)),
+\end{equation}
+every linear map $\Phi : M_d(\C) \to \C^d$ arises uniquely as $\Phi = \Phi_z$ for $z \in \mathcal{V}_d$ (explicitly, $z = \sum_{r,c,s} Z_{r,c,s} E_{r,c} \otimes e_s$ yields $(\Phi_z(A))_r = \sum_{c,s} Z_{r,c,s} A_{c,s}$). Defining the first-order difference, second-order Hessian, and commutator-curvature vectors in $\C^d$ by
+\begin{align}
+  D_a(z) &:= H_a \Phi_z(I) - \Phi_z(H_a), \label{eq:Da} \\
+  H_{ab}(z) &:= \Phi_z(H_b H_a) - H_b \Phi_z(H_a) - H_a \Phi_z(H_b) + H_a H_b \Phi_z(I), \label{eq:Hab} \\
+  C_a(z) &:= \sum_{b=1}^{m} w_b \Bigl(\Phi_z\bigl(\{H_b, i[H_b, H_a]\}\bigr) - \{H_b, i[H_b, H_a]\}\Phi_z(I) \Bigr. \nonumber\\
+         &\qquad\qquad \Bigl. - 2 i [H_b, H_a] D_b(z) - 2 H_b \bigl(i[H_b, H_a]\Phi_z(I) - \Phi_z(i[H_b, H_a])\bigr)\Bigr), \label{eq:Ca_raw}
+\end{align}
+a direct expansion of $\langle z, Q_1 z\rangle = \sum_{j,l} \langle v_j, \Gamma(X_j, X_l) v_l\rangle$ and $\langle z, Q_2 z\rangle = \sum_{j,l} \langle v_j, \Gamma_2(X_j, X_l) v_l\rangle$ yields the fundamental Bochner-type identity (see \cite{WirthZhang2021,ErikssonC14}):
+\begin{align}
+  \langle z, Q_1 z\rangle &= \sum_{a=1}^{m} w_a \|D_a(z)\|^2, \label{eq:Q1_form} \\
+  \langle z, Q_2 z\rangle &= \sum_{a,b=1}^{m} w_a w_b \|H_{ab}(z)\|^2 + \operatorname{Re}\sum_{a=1}^{m} w_a \langle D_a(z),\, \widetilde{C}_a(z)\rangle, \label{eq:Q2_form}
+\end{align}
+where $\widetilde{C}_a(z)$ depends linearly on $z$ and satisfies the exact identity on $\ker(Q_1)$ isolated below. Recall that for any pair of Hermitian matrices $(Q_1, Q_2)$ with $Q_1 \ge 0$, there exists $\kappa > -\infty$ with $Q_2 \ge \kappa Q_1$ if and only if:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em,itemsep=1pt]
+  \item $Q_2|_{\ker(Q_1)} \ge 0$, and
+  \item $\ker(Q_1) \cap \ker\bigl(Q_2|_{\ker(Q_1)}\bigr) \subseteq \ker(Q_2)$ (zero cross-block leakage from the joint nullspace).
+\end{enumerate}
+
+\section{Universal Degree-2 Commutator-Closure Criterion}
+\label{sec:closure}
+
+Let $\mathcal{H} = \{H_a\}_{a=1}^m \subset M_d(\C)$ be \emph{any} finite collection of Hermitian matrices and $w_a > 0$. Define the weighted Casimir-like operator and the degree-2 operator span:
+\begin{equation}
+  C_{\mathcal{H}, w} := \sum_{a=1}^{m} w_a H_a^2, \qquad
+  \mathcal{S}_2(\mathcal{H}) := \spanop_{\C}\bigl\{I_d,\, H_a,\, H_a H_b : 1 \le a, b \le m\bigr\} \subseteq M_d(\C).
+\end{equation}
+
+\begin{theorem}[Universal Degree-2 Commutator-Closure Criterion]
+\label{thm:closure}
+For any Hermitian matrices $H_1, \dots, H_m \in M_d(\C)$ and positive weights $w_1, \dots, w_m > 0$ (without assuming that $\mathcal{H}$ spans a Lie algebra or is linearly independent),
+\begin{equation}
+\label{eq:closure_iff}
+  \kappa_{\BE}^{\cb}\bigl(\mathcal{L}_{\mathcal{H}, w}\bigr) > -\infty
+  \iff
+  \bigl[C_{\mathcal{H}, w},\, H_a\bigr] \in \mathcal{S}_2(\mathcal{H}) \quad \text{for all } a = 1, \dots, m.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $M_a := \sum_{b=1}^{m} w_b \{H_b, i[H_b, H_a]\}$. Observe the elementary algebraic identity
+\begin{equation}
+\label{eq:Ma_identity}
+  M_a = i \sum_{b=1}^{m} w_b \bigl(H_b^2 H_a - H_a H_b^2\bigr) = i \bigl[C_{\mathcal{H}, w},\, H_a\bigr].
+\end{equation}
+We first evaluate $\mathcal{L}_{\mathcal{H},w}$ and $\Gamma_2$ on $z \in \ker(Q_1)$. By \eqref{eq:Q1_form}, $z \in \ker(Q_1)$ if and only if $D_a(z) = 0$ for all $a$, i.e.\ $\Phi_z(H_a) = H_a u$ where $u := \Phi_z(I) \in \C^d$. For any $z \in \ker(Q_1)$, the second sum in \eqref{eq:Q2_form} vanishes identically, leaving
+\[
+  \langle z, Q_2 z\rangle = \sum_{a,b=1}^{m} w_a w_b \bigl\|\Phi_z(H_b H_a) - H_b H_a u\bigr\|^2 \ge 0.
+\]
+Thus condition~(i) ($Q_2|_{\ker(Q_1)} \ge 0$) holds \emph{unconditionally} for every double-commutator Lindbladian. Moreover, $z \in \mathcal{N} := \ker(Q_1) \cap \ker(Q_2|_{\ker(Q_1)})$ if and only if
+\begin{equation}
+\label{eq:joint_nullspace}
+  \Phi_z(A) = A u \quad \text{for all } A \in \mathcal{S}_2(\mathcal{H}), \qquad u = \Phi_z(I).
+\end{equation}
+Now let $z \in \mathcal{N}$ and let $w \in \mathcal{V}_d$ be arbitrary. Because $D_a(z) = [H_a, X_z] v_z = 0$ for all $a = 1,\dots,m$, we have $\Gamma(Y, X_z) v_z = \sum_a w_a [H_a, Y]^* [H_a, X_z] v_z = 0$ for every $Y \in M_d(\C)$, and therefore $\Gamma(\mathcal{L}(X_w), X_z) v_z = 0$ identically. Expanding the two remaining terms of $2\langle w, Q_2 z\rangle = \langle v_w, \mathcal{L}(\Gamma(X_w, X_z)) v_z\rangle - \langle v_w, \Gamma(X_w, \mathcal{L}(X_z)) v_z\rangle$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item For $[H_a, \mathcal{L}(X_z)] v_z$: expanding $\mathcal{L}(X) = -\sum_b w_b (H_b^2 X - 2 H_b X H_b + X H_b^2)$ yields
+  \[
+    [H_a, \mathcal{L}(X)] = -\sum_{b=1}^{m} w_b \bigl(H_a H_b^2 X - 2 H_a H_b X H_b + H_a X H_b^2 - H_b^2 X H_a + 2 H_b X H_b H_a - X H_b^2 H_a\bigr).
+  \]
+  Applying $\Phi_z$ (which maps $A X B \mapsto A \Phi_z(B)$) and using \eqref{eq:joint_nullspace} on $I, H_a, H_b, H_b^2, H_b H_a \in \mathcal{S}_2(\mathcal{H})$ collapses the first five terms to $H_b^2 H_a u$, leaving
+  \[
+    \bigl[H_a, \mathcal{L}(X_z)\bigr] v_z = \sum_{b=1}^{m} w_b \bigl(\Phi_z(H_b^2 H_a) - H_b^2 H_a u\bigr) = \Phi_z(C_{\mathcal{H},w} H_a) - C_{\mathcal{H},w} H_a u.
+  \]
+  \item For $\mathcal{L}(\Gamma(X_w, X_z)) v_z = -\sum_b w_b (H_b^2 \Gamma - 2 H_b \Gamma H_b + \Gamma H_b^2) v_z$: we already have $\Gamma v_z = 0$, and for every $a, b$, $[H_a, X_z] H_b v_z = H_a \Phi_z(H_b) - \Phi_z(H_a H_b) = H_a H_b u - H_a H_b u = 0$ (since $H_b, H_a H_b \in \mathcal{S}_2(\mathcal{H})$), while $[H_a, X_z] H_b^2 v_z = H_a \Phi_z(H_b^2) - \Phi_z(H_a H_b^2) = H_a H_b^2 u - \Phi_z(H_a H_b^2)$.
+\end{enumerate}
+Combining both contributions gives the exact cross-block pairing identity for every $z \in \mathcal{N}$ and every $w \in \mathcal{V}_d$:
+\begin{align}
+  2\langle w, Q_2 z\rangle
+  &= \sum_{a=1}^{m} w_a \Bigl\langle D_a(w),\, -\sum_{b=1}^{m} w_b\bigl(H_a H_b^2 u - \Phi_z(H_a H_b^2)\bigr) - \sum_{b=1}^{m} w_b\bigl(\Phi_z(H_b^2 H_a) - H_b^2 H_a u\bigr)\Bigr\rangle \nonumber\\
+  &= \sum_{a=1}^{m} w_a \Bigl\langle D_a(w),\, \bigl[C_{\mathcal{H}, w},\, H_a\bigr] u - \Phi_z\bigl([C_{\mathcal{H}, w},\, H_a]\bigr)\Bigr\rangle \nonumber\\
+  &= i \sum_{a=1}^{m} w_a \Bigl\langle D_a(w),\, \Phi_z(M_a) - M_a u\Bigr\rangle. \label{eq:cross_pairing_exact}
+\end{align}
+
+\emph{Sufficiency ($\Leftarrow$).} If $[C_{\mathcal{H},w}, H_a] \in \mathcal{S}_2(\mathcal{H})$ for all $a=1,\dots,m$, then \eqref{eq:joint_nullspace} implies $\Phi_z([C_{\mathcal{H},w}, H_a]) = [C_{\mathcal{H},w}, H_a] u$ for every $z \in \mathcal{N}$ and every $a$. By \eqref{eq:cross_pairing_exact}, $\langle w, Q_2 z\rangle = 0$ for all $w \in \mathcal{V}_d$, so $\mathcal{N} \subseteq \ker(Q_2)$. Since conditions~(i) and~(ii) hold in finite dimension $d^3$, $\kappa_{\BE}^{\cb}(\mathcal{L}_{\mathcal{H},w}) > -\infty$.
+
+\emph{Necessity ($\Rightarrow$).} Suppose there exists $a_0 \in \{1,\dots,m\}$ with $M_{a_0} = i[C_{\mathcal{H},w}, H_{a_0}] \notin \mathcal{S}_2(\mathcal{H})$. Choose a linear functional $\ell : M_d(\C) \to \C$ such that $\ell|_{\mathcal{S}_2(\mathcal{H})} = 0$ and $\ell(M_{a_0}) = 1$, and pick any unit vector $e \in \C^d$. Define $z \in \mathcal{V}_d$ uniquely by $\Phi_z(A) := \ell(A)\,e$. Then $u = \Phi_z(I) = 0$ and $\Phi_z(A) = 0 = Au$ for all $A \in \mathcal{S}_2(\mathcal{H})$, so $z \in \mathcal{N}$.
+Next, we claim there exists $w \in \mathcal{V}_d$ satisfying $\Phi_w(I) = 0$ and $\Phi_w(H_a) = i\,\ell(M_a)\,e$ for all $a = 1, \dots, m$, \emph{even if $\{I_d, H_1, \dots, H_m\}$ is linearly dependent}. Indeed, if $\alpha I_d + \sum_{a=1}^m c_a H_a = 0$ for scalars $\alpha, c_a \in \C$, taking the commutator with $C_{\mathcal{H},w}$ gives
+\[
+  \sum_{a=1}^{m} c_a M_a = i \Bigl[C_{\mathcal{H},w},\, \sum_{a=1}^{m} c_a H_a\Bigr] = i\bigl[C_{\mathcal{H},w},\, -\alpha I_d\bigr] = 0,
+\]
+and hence $\sum_{a=1}^m c_a\, i\ell(M_a)\,e = 0$. Therefore the linear map $I_d \mapsto 0$, $H_a \mapsto i\ell(M_a)e$ is well-defined on $\spanop\{I_d, H_1, \dots, H_m\}$ and extends to $\Phi_w : M_d(\C) \to \C^d$. For this pair $(z, w)$, we have $D_a(w) = -\Phi_w(H_a) = -i\ell(M_a)e$ and $\Phi_z(M_a) - M_a u = \ell(M_a)e$, so \eqref{eq:cross_pairing_exact} yields
+\begin{equation}
+\label{eq:strict_negative_leak}
+  \langle w, Q_2 z\rangle
+  = \frac{i}{2}\sum_{a=1}^{m} w_a \bigl\langle -i\ell(M_a)e,\, \ell(M_a)e\bigr\rangle
+  = -\frac{1}{2}\sum_{a=1}^{m} w_a |\ell(M_a)|^2
+  \le -\frac{1}{2} w_{a_0} < 0.
+\end{equation}
+Thus $Q_2 z \neq 0$ while $z \in \mathcal{N}$ (Lean~4 Theorem~1). For any $\kappa \in \R$, evaluating $Q_2 - \kappa Q_1$ on $w + t z$ as $t \to +\infty$ yields $\langle w, (Q_2 - \kappa Q_1) w\rangle + 2t \operatorname{Re}\langle w, Q_2 z\rangle \to -\infty$, proving $\kappa_{\BE}^{\cb}(\mathcal{L}_{\mathcal{H},w}) = -\infty$.
+\end{proof}
+
+\begin{corollary}[Unconditional Finiteness of Pauli-Word and Involution Lindbladians]
+\label{cor:pauli}
+If $H_a^2 = c_a I_d$ for every $a=1,\dots,m$ (in particular, for any multi-qubit Pauli-word Lindbladian with arbitrary positive weights $w_a > 0$), then $C_{\mathcal{H},w} = (\sum_a w_a c_a) I_d$, so $[C_{\mathcal{H},w}, H_a] = 0 \in \mathcal{S}_2(\mathcal{H})$ and $\kappa_{\BE}^{\cb}(\mathcal{L}_{\mathcal{H},w}) > -\infty$ unconditionally.
+\end{corollary}
+
+\begin{corollary}[Generic Two-Jump Collapse in $d \ge 3$]
+\label{cor:two_jump}
+For $m = 2$, $\dim_{\C} \mathcal{S}_2(\{H_1, H_2\}) \le 7$ (spanned by $I_d, H_1, H_2, H_1^2, H_2^2, H_1 H_2, H_2 H_1$). Consequently, whenever $d \ge 3$ ($d^2 \ge 9 > 7$), $\mathcal{S}_2(\mathcal{H})$ is a proper subspace of $M_d(\C)$ of codimension at least $d^2 - 7 \ge 2$, and for generic Hermitian pairs $(H_1, H_2)$ one has $[w_1 H_1^2 + w_2 H_2^2, H_1] = w_2[H_2^2, H_1] \notin \mathcal{S}_2(\mathcal{H})$, forcing $\kappa_{\BE}^{\cb} = -\infty$.
+\end{corollary}
+
+\begin{corollary}[Cartan-Free Lie Representation Classification]
+\label{cor:cartan_free}
+Let $\pi : \gfrak \to M_d(\C)$ be an irreducible representation of a compact simple Lie algebra $\gfrak = \mathfrak{h} \oplus \mathfrak{m}$ with root generators $\{H_\alpha\}_{\alpha \in \Phi}$ and Cartan generators $\{T_i\}_{i=1}^{r}$ orthonormal for the Killing form, so that $C_{\mathrm{iso}} = C_{\mathrm{root}} + C_{\mathrm{Cartan}} = c_\pi I_d$ is scalar. Then the Cartan-free (sub-Riemannian) Lindbladian $\mathcal{L}_{\pi,\mathrm{root}}$ satisfies
+\begin{equation}
+  \kappa_{\BE}^{\cb}(\mathcal{L}_{\pi,\mathrm{root}}) > -\infty
+  \iff
+  \bigl[C_{\mathrm{Cartan}},\, H_\alpha\bigr] \in \mathcal{S}_2(\{H_\beta\}_{\beta\in\Phi}) \quad \forall\,\alpha \in \Phi.
+\end{equation}
+In particular:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item \emph{All $\so(N)$ vector representations ($N \ge 4$) survive:} writing $A_{ab} = E_{ab}-E_{ba}$ ($H_{ab} = \frac{-i}{\sqrt{2}}A_{ab}$) with Cartan pairs $(0,1),(2,3),\dots$, for any root $(0,2)$ one has $[A_{01}^2, A_{02}] = -\{A_{01}, A_{02}\} = -\{A_{1,k}, A_{2,k}\} \in \mathcal{S}_2^{\mathrm{root}}$ using any third index $k \ge 3$ (verified entrywise in Lean~4 Theorem~2).
+  \item \emph{Surviving classical and exceptional irreps (Table~\ref{tab:closure_table}):} $\su(N)$ fundamental ($N \ge 2$), $\su(4)$ $\Lambda^2(\C^4)$, $\so(N)$ vector ($N \ge 4$), $\so(5)$ spinor $\mathbf{4}$, $\so(7)$ spinor $\mathbf{8}$, $\so(8)$ triality $\mathbf{8}_v,\mathbf{8}_s,\mathbf{8}_c$, and exceptional $\gfrak_2$ fundamental $\mathbf{7}$ ($\dim \mathcal{S}_2^{\mathrm{root}} = 42 < 49$, yet $[C_{\mathrm{root}}, H_\alpha] \in \mathcal{S}_2^{\mathrm{root}}$!).
+  \item \emph{Collapsing irreps:} $\su(2)$ spin $j \ge 1$, $\Sym^2(\C^3)$, $\Sym^2(\C^4)$, and adjoint representations ($\su(3)\ \mathbf{8}$, $\su(4)\ \mathbf{15}$, $\so(5)\ \mathbf{10}$) all violate $[C_{\mathrm{Cartan}}, H_\alpha] \in \mathcal{S}_2^{\mathrm{root}}$ and collapse to $-\infty$.
+\end{enumerate}
+\end{corollary}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Exact degree-2 commutator-closure classification (Theorem~\ref{thm:closure}) certified over $\Q(i)$ in Suite~1 of \texttt{verify\_zero\_float.py}. Note that $\dim \mathcal{S}_2(\mathcal{H}) < d^2$ does \emph{not} preclude finiteness.}
+\label{tab:closure_table}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{System / Irrep ($\mathcal{H}, w$)} & \textbf{$d$} & \textbf{$\dim \mathcal{S}_2 / d^2$} & \textbf{$[C_{\mathcal{H},w}, H_a] \in \mathcal{S}_2$?} & \textbf{$\kappa_{\BE}^{\cb}$} \\
+\midrule
+2-qubit Pauli ($X\!\otimes\!I, Z\!\otimes\!X, Y\!\otimes\!Z$; $w=(1,2,3)$) & $4$ & $7/16$ & \textbf{Yes} ($C=6I_4$) & Finite ($>0$) \\
+$\su(3)$ fundamental (6 roots, Cartan-free) & $3$ & $9/9$ & \textbf{Yes} & $7/6$ \\
+$\su(3)$ $\mathbb{CP}^2$ horizontal (4 roots) & $3$ & $9/9$ & \textbf{Yes} & Finite \\
+$\su(4)$ $\Lambda^2(\C^4)$ (12 roots, Cartan-free) & $6$ & $36/36$ & \textbf{Yes} & Finite \\
+$\so(4)$ vector (4 roots, Cartan-free) & $4$ & $11/16$ & \textbf{Yes} & $1$ \\
+$\so(5)$ vector (8 roots, Cartan-free) & $5$ & $25/25$ & \textbf{Yes} & Finite \\
+$\so(8)$ triality $\mathbf{8}_v, \mathbf{8}_s, \mathbf{8}_c$ (24 roots, Cartan-free) & $8$ & $64/64$ & \textbf{Yes} & $3/2$ \\
+Exceptional $\gfrak_2$ fund.\ $\mathbf{7}$ (12 roots, over $\Q$) & $7$ & $42/49$ & \textbf{Yes} & Finite ($\approx 0.539$) \\
+\midrule
+2-jump non-Lie ($\mathrm{diag}(1,0,-1)$, tridiagonal $H_2$) & $3$ & $7/9$ & \textbf{No} & $-\infty$ \\
+3-jump linearly dep.\ ($H_3 = H_1 + 2H_2$, $w=(1,2,3)$) & $3$ & $7/9$ & \textbf{No} & $-\infty$ \\
+$\su(3)$ broken 2-root ($\{E_{01}+E_{10}, E_{12}+E_{21}\}$) & $3$ & $7/9$ & \textbf{No} & $-\infty$ \\
+$\su(2)$ spin-1 ($\{J_x, J_y\}$, Cartan-free) & $3$ & $7/9$ & \textbf{No} & $-\infty$ \\
+$\su(3)$ $\Sym^2(\C^3) = \mathbf{6}$ (6 roots, Cartan-free) & $6$ & $30/36$ & \textbf{No} & $-\infty$ \\
+$\su(3)$ adjoint $\mathbf{8}$ (6 roots, Cartan-free) & $8$ & $30/64$ & \textbf{No} & $-\infty$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact All-\texorpdfstring{$(N,\lambda)$}{(N, lambda)} Fundamental \texorpdfstring{$\su(N)$}{su(N)} Cartan--Berger Curvature Law}
+\label{sec:suN_berger}
+
+Consider the fundamental representation of $\su(N)$ ($N \ge 2$) on $\C^N$ with orthonormal basis $\{T_a\}$ satisfying $\Tr(T_a T_b) = \frac{1}{2}\delta_{ab}$, where the $N(N-1)$ off-diagonal root generators carry weight $1$ and the $N-1$ diagonal Cartan generators carry weight $\lambda \ge 0$:
+\begin{equation}
+  \mathcal{L}_{\su(N),\lambda}^{\mathrm{fund}}(X) := -\sum_{\alpha \in \Phi} \bigl[T_\alpha, [T_\alpha, X]\bigr] - \lambda \sum_{k=1}^{N-1} \bigl[T_k^{\mathrm{Cartan}}, [T_k^{\mathrm{Cartan}}, X]\bigr].
+\end{equation}
+Note that $\sum_{k=1}^{N-1} (T_k^{\mathrm{Cartan}} \otimes T_k^{\mathrm{Cartan}}) = \frac{1}{2}\sum_{a=1}^N E_{aa}\otimes E_{aa} - \frac{1}{2N} I_N \otimes I_N$, so $\mathcal{L}_{\su(N),\lambda}^{\mathrm{fund}}$ is invariant under the maximal torus $U(1)^N$ and the Weyl group $S_N$ acting by coordinate permutations.
+
+\begin{theorem}[Exact All-$(N,\lambda)$ Fundamental $\su(N)$ Cartan--Berger Law]
+\label{thm:suN_berger}
+For every $N \ge 2$ and every $\lambda \ge 0$, the complete Bakry--\'Emery curvature $\kappa_{\BE}^{\cb}(\mathcal{L}_{\su(N),\lambda}^{\mathrm{fund}})$ equals the exact smaller real root $\kappa_-(N,\lambda)$ of the universal quadratic polynomial
+\begin{align}
+  P_{N,\lambda}(\kappa)
+  &:= 4 N \lambda\,\kappa^2 - \bigl[2(N+2)\lambda^2 + 6 N^2 \lambda + 2N(N-1)\bigr]\kappa \nonumber\\
+  &\quad + \bigl[(N+2)^2 \lambda^2 + 2N(N-1)(N+2)\lambda + (N-1)(N^2-2N+4)\bigr] = 0. \label{eq:suN_poly}
+\end{align}
+Moreover, for every $N \ge 2$ and $\lambda > 0$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \emph{Universal strict enclosure:} $\frac{N}{2} - 1 + \frac{2}{N} < \kappa_-(N,\lambda) < \frac{N+2}{2}$, strictly increasing from $\kappa_-(N,0) = \frac{N^2-2N+4}{2N}$ to $\lim_{\lambda\to\infty}\kappa_-(N,\lambda) = \frac{N+2}{2}$.
+  \item \emph{Exact specializations:}
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item $\lambda = 0$ (Cartan-free): $\kappa_-(N,0) = \frac{N^2-2N+4}{2N}$;
+    \item $\lambda = 1$ (isotropic): $P_{N,1}(\kappa) = (2\kappa - 3N)(2N\kappa - (N^2+2))$, giving $\kappa_-(N,1) = \frac{N^2+2}{2N}$;
+    \item $N = 2$ (Berger qubit): $P_{2,\lambda}(\kappa) = 4\bigl(2\lambda\kappa^2 - (2\lambda^2+6\lambda+1)\kappa + (2\lambda+1)^2\bigr)$ (recovering \cite{ErikssonC14});
+    \item $N = 4, \lambda = 2$ (resolving Open Problem~3 of \cite{ErikssonC14}): $P_{4,2}(\kappa) = 4(8\kappa^2 - 66\kappa + 117)$, yielding $\kappa_-(4,2) = \frac{33 - 3\sqrt{17}}{8} \approx 2.5788368$;
+    \item $N = 3, \lambda = 2$: $P_{3,2}(\kappa) = 2(2\kappa-9)(6\kappa-13)$, yielding the rational root $\kappa_-(3,2) = \frac{13}{6}$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Under $U(1)^N$, the $N^3$ basis vectors $E_{ab}\otimes e_c \in M_N(\C)\otimes\C^N$ carry weights $e_a - e_b + e_c$, partitioning the space into four orthogonal weight-orbit types under $S_N$ (exact block diagonalization of both $Q_1$ and $Q_2$):
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \emph{Triple-distinct weights $e_a - e_b + e_c$ ($a,b,c$ distinct, $N \ge 3$):} 1-dimensional sector with exact eigenvalue $\kappa_{(a)} = 2\lambda + \frac{3N-4}{2}$.
+  \item \emph{Doubled weights $2e_a - e_b$ ($a \neq b$):} 1-dimensional sector with exact eigenvalue $\kappa_{(b)} = 2\lambda + \frac{3N-4}{2}$.
+  \item \emph{Fundamental-weight $S_{N-1}$-nontrivial subspace at weight $e_a$:} For fixed $a$, the $2N-1$ basis vectors $\{E_{aa}\otimes e_a\}\cup\{E_{aj}\otimes e_j, E_{jj}\otimes e_a\}_{j\neq a}$ decompose under $S_{N-1}$ (permuting $j \neq a$) into $(N-2)$ isomorphic 2-dimensional standard-representation blocks plus a 3-dimensional $S_{N-1}$-invariant block. Each 2-dimensional standard block has exact generalized eigenvalues $\frac{3N}{2}$ and $\frac{3\lambda^2 + 2(N-1)\lambda + (N-1)}{2\lambda}$ (for $\lambda > 0$, reducing to $\frac{3N}{2}$ at $\lambda = 0$).
+  \item \emph{Fundamental-weight $S_{N-1}$-invariant subspace at weight $e_a$:} Inside the 3-dimensional $S_{N-1}$-invariant span, $I_N \otimes e_a = E_{aa}\otimes e_a + \sum_{j\neq a} E_{jj}\otimes e_a$ lies in $\ker(Q_1)\cap\ker(Q_2)$. In the complementary 2-dimensional basis $b_1 = \sum_{j\neq a} E_{aj}\otimes e_j$ and $b_2 = (N-1) E_{aa}\otimes e_a - \sum_{j\neq a} E_{jj}\otimes e_a$, direct evaluation of $4(Q_2^{(d)} - \kappa Q_1^{(d)}) = (N-1)\begin{psmallmatrix} m_{11} & m_{12} \\ m_{12} & m_{22}\end{psmallmatrix}$ yields
+  \begin{align*}
+    m_{11} &= N^2(N+2) - 2\kappa N^2, \qquad m_{12} = N^2(N-1) - 2\kappa N(N-1), \\
+    m_{22} &= (N-1)(N^2-2N+2) + 2N(N-1)\lambda + (N+2)\lambda^2 - 2\kappa\bigl((N-1)^2 + N\lambda\bigr).
+  \end{align*}
+  Expanding $m_{11} m_{22} - m_{12}^2$ gives identically $N^2 P_{N,\lambda}(\kappa)$ (machine-checked for all $N,\lambda,\kappa$ in Lean~4 Theorem~3).
+\end{enumerate}
+Evaluating the homogeneous polynomial $q^2 P_{N,\lambda}(p/q)$ at the two endpoints yields two remarkable all-parameter factorizations (Lean~4 Theorem~4):
+\begin{align}
+  4\,P_{N,\lambda}\!\left(\frac{N+2}{2}\right) &= -16(N-1)^2 < 0, \label{eq:suN_upper} \\
+  4N^2\,P_{N,\lambda}\!\left(\frac{N^2-2N+4}{2N}\right) &= 16 N(N-1)(N+2)\lambda(\lambda + N - 2) > 0 \qquad (\forall\, N \ge 2,\ \lambda > 0). \label{eq:suN_lower}
+\end{align}
+Because the leading coefficient $4N\lambda > 0$, \eqref{eq:suN_upper}--\eqref{eq:suN_lower} prove strict positivity of the discriminant and strict enclosure $\frac{N}{2} - 1 + \frac{2}{N} < \kappa_-(N,\lambda) < \frac{N+2}{2} < \kappa_+(N,\lambda)$ for all $N \ge 2, \lambda > 0$, while $m_{11}(\kappa) = N^2(N+2-2\kappa) > 0$ at $\kappa = \kappa_-(N,\lambda)$ certifies positive semidefiniteness of $Q_2^{(d)} - \kappa_-(N,\lambda) Q_1^{(d)}$.
+Finally, for all $N \ge 3$ and $\lambda > 0$, the upper bound $\frac{N+2}{2}$ lies strictly below every other sector eigenvalue (Lean~4 Theorem~6):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item $\frac{N+2}{2} < 2\lambda + \frac{3N-4}{2} \iff 4\lambda + 2N - 6 > 0$,
+  \item $\frac{N+2}{2} < \frac{3N}{2} \iff N > 1$,
+  \item $\frac{N+2}{2} < \frac{3\lambda^2 + 2(N-1)\lambda + (N-1)}{2\lambda} \iff 12\bigl(3\lambda^2+(N-4)\lambda+(N-1)\bigr) = (6\lambda-1)^2 + 23 + 12(N-3)(\lambda+1) > 0$.
+\end{itemize}
+For $N=2$, Sectors~(a) and~(c) are absent while Sector~(b) gives $\kappa_{(b)} = 2\lambda + 1$. When $\lambda \ge 1$, $\kappa_-(2,\lambda) < 2 < 2\lambda + 1$ by \eqref{eq:suN_upper}; when $0 < \lambda < 1$, direct substitution gives $P_{2,\lambda}(2\lambda+1) = 8\lambda(2\lambda+1)(\lambda - 1) < 0$, which together with $P_{2,\lambda}(1) > 0$ implies $\kappa_-(2,\lambda) < 2\lambda + 1 < \kappa_+(2,\lambda)$ (with equality $\kappa_-(2,0) = 1 = 2\cdot 0 + 1$ at $\lambda=0$). Thus Sector~(d) is globally minimizing for \emph{all} $N \ge 2$ and $\lambda \ge 0$. Decomposing $P_{N,\lambda}(\kappa)$ in powers of $\lambda$ yields the $\lambda^2$-coefficient $(N+2)(N+2-2\kappa)$ (Lean~4 Theorem~7), proving $\lim_{\lambda\to\infty}\kappa_-(N,\lambda) = \frac{N+2}{2}$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_commutator_closure_and_suN_curve.pdf}
+\caption{(a)~Exact all-$(N,\lambda)$ fundamental $\su(N)$ Cartan--Berger complete Bakry--\'Emery curvature $\kappa_-(N,\lambda)$ (Theorem~\ref{thm:suN_berger}) for $N=2,\dots,6$, highlighting $(N=4,\lambda=2) \mapsto \frac{33-3\sqrt{17}}{8}$ (Cycle~14 Open Problem~3) and the large quantum excess above $\mathrm{SU}(4)$ classical Milnor curvature. (b)~Universal degree-2 commutator-closure landscape (Theorem~\ref{thm:closure}): finite curvature (green) versus $-\infty$ collapse (red) plotted against $\dim\mathcal{S}_2(\mathcal{H})/d^2$.}
+\label{fig:fig1}
+\end{figure}
+
+\section{Exact All-\texorpdfstring{$N$}{N} \texorpdfstring{$O(N)$}{O(N)}-Equivariant \texorpdfstring{$\so(N)$}{so(N)} Vector Three-Level Spectrum and \texorpdfstring{$D_4$}{D4} Triality}
+\label{sec:soN_3level}
+
+For $N \ge 3$, let $\{H_{ab}\}_{1 \le a < b \le N}$ be the standard orthonormal Hermitian basis of the vector representation of $\so(N)$ on $\C^N$, $H_{ab} = \frac{i}{\sqrt{2}}(E_{ab} - E_{ba})$, normalized by $\Tr(H_{ab}^2) = 1$ (equivalently $H_{ab}' = i(E_{ab}-E_{ba})$ with weights $w_{ab} = \frac{1}{2}$). With this normalization, the bi-invariant Casimir on $\C^N$ is $\sum_{a<b} H_{ab}^2 = \frac{N-1}{2} I_N$, the bi-invariant Milnor Ricci curvature of $\mathrm{SO}(N)$ is $\Ric_{\mathrm{bi\text{-}inv}} = \frac{N-2}{4}$, and the isotropic Lindbladian acts on $M_N(\C)$ by the remarkably simple closed formula
+\begin{equation}
+  -\mathcal{L}_{\so(N)}^{\mathrm{vec}}(X) = (N-1) X - (\Tr X) I_N + X^T,
+\end{equation}
+with eigenvalues $0$ on $\C I_N$, $N$ on $\Sym^2_0(\C^N)$, and $N-2$ on $\Lambda^2(\C^N)$.
+
+\begin{theorem}[Exact All-$N$ $\so(N)$ Vector Three-Level Law]
+\label{thm:soN_3level}
+For every $N \ge 3$, under the diagonal action of $O(N)$ on $M_N(\C)\otimes\C^N \cong (\C I_N \oplus \Sym^2_0(\C^N) \oplus \Lambda^2(\C^N)) \otimes V_1$, the complete Bakry--\'Emery forms $(Q_1, Q_2)$ block-diagonalize orthogonally into five isotypic components:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item $\C I_N \otimes V_1 \subseteq \ker(Q_1)\cap\ker(Q_2)$ (trivial nullspace);
+  \item $\Sym^3_0(\C^N) \subseteq \ker(Q_1)$ with $Q_2|_{\Sym^3_0} = \frac{3(N-2)}{2} I > 0$ (no finite eigenvalue);
+  \item $\Lambda^3(\C^N)$ (1-dimensional multiplicity): $Q_1 = 6$, $Q_2 = \frac{15N-42}{2}$, yielding the exact level
+  \[
+    \kappa_{\Lambda^3}(N) = \frac{5N - 14}{4};
+  \]
+  \item Hook $V_{(2,1)}$ ($2\times 2$ multiplicity block in $(\Sym^2_0\otimes V_1)\oplus(\Lambda^2\otimes V_1)$):
+  \[
+    Q_1^{(H)} = \begin{pmatrix} 9 & -3 \\ -3 & 1 \end{pmatrix}, \qquad
+    Q_2^{(H)} = \begin{pmatrix} 12N + 3 & -3(N-1) \\ -3(N-1) & 2N - 5 \end{pmatrix},
+  \]
+  yielding the unique finite generalized eigenvalue
+  \[
+    \kappa_{\mathrm{Hook}}(N) = \frac{5N^2 - 12N - 8}{4(N-2)};
+  \]
+  \item Vector $V_1$ ($2\times 2$ multiplicity block orthogonal to $\C I_N\otimes V_1$):
+  \begin{align*}
+    Q_1^{(V_1)} &= \frac{N-1}{2}\begin{pmatrix} (N+2)^2 & (N+2)(N-2) \\ (N+2)(N-2) & (N-2)^2 \end{pmatrix}, \\
+    Q_2^{(V_1)} &= \frac{N-1}{4}\begin{pmatrix} (N+2)(N^2+3N+6) & (N-2)(N-1)(N+2) \\ (N-2)(N-1)(N+2) & (N-2)(N^2-5N+10) \end{pmatrix},
+  \end{align*}
+  yielding the unique finite generalized eigenvalue
+  \[
+    \kappa_{V_1}(N) = \frac{N^2 - 2N + 16}{4N}.
+  \]
+\end{enumerate}
+Consequently, $\kappa_{\BE}^{\cb}(\mathcal{L}_{\so(N)}^{\mathrm{vec}}) = \min\bigl\{\kappa_{\Lambda^3}(N),\, \kappa_{\mathrm{Hook}}(N),\, \kappa_{V_1}(N)\bigr\}$ exhibits a sharp double phase crossing:
+\begin{equation}
+\label{eq:soN_phase_crossing}
+  \kappa_{\BE}^{\cb}(\mathcal{L}_{\so(N)}^{\mathrm{vec}}) =
+  \begin{cases}
+    \dfrac{1}{4}, & N = 3 \quad (\kappa_{\Lambda^3} = \kappa_{\mathrm{Hook}} = \tfrac{1}{4} < \tfrac{19}{12} = \kappa_{V_1}), \\[6pt]
+    \dfrac{3}{2}, & N = 4 \quad (\kappa_{V_1} = \kappa_{\Lambda^3} = \tfrac{3}{2} < 3 = \kappa_{\mathrm{Hook}}), \\[6pt]
+    \dfrac{N^2 - 2N + 16}{4N}, & N \ge 5 \quad (\kappa_{V_1} < \kappa_{\Lambda^3} < \kappa_{\mathrm{Hook}}),
+  \end{cases}
+\end{equation}
+strictly exceeding the bi-invariant Milnor curvature $\frac{N-2}{4}$ by the exact quantum excess $\frac{4}{N}$ for all $N \ge 4$.
+\end{theorem}
+
+\begin{proof}
+By classical invariant theory of $O(N)$ ($N \ge 3$), $\Sym^2_0(\C^N)\otimes V_1 \cong \Sym^3_0 \oplus V_{(2,1)} \oplus V_1$ and $\Lambda^2(\C^N)\otimes V_1 \cong \Lambda^3 \oplus V_{(2,1)} \oplus V_1$ (with $\Lambda^3 = 0$ replaced by the scalar pseudotensor $\det$ at $N=3$, which still gives a 1-dimensional sector with the same formula $\frac{5\cdot 3 - 14}{4} = \frac{1}{4}$). Since $\mathcal{L}_{\so(N)}^{\mathrm{vec}}$ commutes with the $O(N)$ action, $(Q_1, Q_2)$ decomposes orthogonally into the five stated blocks. Computing $Q_1, Q_2$ on explicit highest-weight/coordinate representatives of each component yields the stated matrices (certified identically over $\Q$ for $N=3,\dots,6$ plus $N=8$ in Suite~3 of \texttt{verify\_zero\_float.py}).
+Remarkably, both $2\times 2$ blocks collapse to exact rank-1 positive-semidefinite squares for all $N \ge 3$ (machine-checked in Lean~4 Theorems~8 and~9):
+\begin{align}
+  4(N-2)\bigl(Q_2^{(H)} - \kappa_{\mathrm{Hook}}(N) Q_1^{(H)}\bigr)
+  &= 3\,\begin{pmatrix} N+4 \\ N-4 \end{pmatrix}\begin{pmatrix} N+4 & N-4 \end{pmatrix} \succeq 0, \\
+  4N\cdot 4\bigl(Q_2^{(V_1)} - \kappa_{V_1}(N) Q_1^{(V_1)}\bigr)
+  &= 2(N-1)(N-2)(N+2)\,\begin{pmatrix} N+4 \\ N-4 \end{pmatrix}\begin{pmatrix} N+4 & N-4 \end{pmatrix} \succeq 0,
+\end{align}
+both attained by the same nullvector ratio $z_* = -(N-4)e_1 + (N+4)e_2$, with strictly positive $Q_1$-norms $16(N-2)^2 > 0$ and $8(N-1)N^2 > 0$ respectively. Comparing the three rational levels gives
+\[
+  N\kappa_{\Lambda^3}(N) - N\kappa_{V_1}(N) = (N-4)(N+1), \qquad
+  4(N-2)\bigl(\kappa_{\mathrm{Hook}}(N) - \kappa_{\Lambda^3}(N)\bigr) = 12(N-3),
+\]
+proving the exact double crossing \eqref{eq:soN_phase_crossing} (Lean~4 Theorem~10) and the exact Milnor excess $\frac{N^2-2N+16}{4N} - \frac{N-2}{4} = \frac{4}{N}$ for all $N \ge 4$ (Lean~4 Theorem~12).
+\end{proof}
+
+\begin{corollary}[$D_4 = \so(8)$ Triality Invariance]
+\label{cor:D4_triality}
+The outer automorphism group $\mathrm{Out}(\mathrm{Spin}(8)) \cong S_3$ permutes $\mathbf{8}_v$, $\mathbf{8}_s$, and $\mathbf{8}_c$ while preserving the Killing form and the Cartan subalgebra. Consequently, all three $8$-dimensional irreps of $D_4 = \so(8)$ share the identical exact complete Bakry--\'Emery curvatures
+\begin{align*}
+  \kappa_{\BE}^{\cb}\bigl(\mathcal{L}_{\mathbf{8}_v, \mathrm{iso}}\bigr)
+  &= \kappa_{\BE}^{\cb}\bigl(\mathcal{L}_{\mathbf{8}_s, \mathrm{iso}}\bigr)
+   = \kappa_{\BE}^{\cb}\bigl(\mathcal{L}_{\mathbf{8}_c, \mathrm{iso}}\bigr) = 2, \\
+  \kappa_{\BE}^{\cb}\bigl(\mathcal{L}_{\mathbf{8}_v, \mathrm{subR}}\bigr)
+  &= \kappa_{\BE}^{\cb}\bigl(\mathcal{L}_{\mathbf{8}_s, \mathrm{subR}}\bigr)
+   = \kappa_{\BE}^{\cb}\bigl(\mathcal{L}_{\mathbf{8}_c, \mathrm{subR}}\bigr) = \frac{3}{2},
+\end{align*}
+with exact bi-invariant Milnor excess $2 - \frac{3}{2} = \frac{1}{2}$ (certified over $\Q(i)$ via explicit real integer $16\times 16$ $\mathrm{Spin}(8)$ Clifford matrices in Suite~3c).
+\end{corollary}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_soN_3level_and_su3_torus_berger.pdf}
+\caption{(a)~Exact all-$N$ $O(N)$-equivariant three-level spectrum of $\mathcal{L}_{\so(N)}^{\mathrm{vec}}$ (Theorem~\ref{thm:soN_3level}), showing the double phase crossing at $N=3$ ($\frac{1}{4}$) and $N=4$ ($\frac{3}{2}$), asymptotic Milnor excess $\frac{4}{N}$, and $D_4$ triality at $N=8$ ($\kappa=2$). (b)~$\mathrm{SU}(3)$ Torus--Berger flag fibration $T^2\hookrightarrow\mathrm{SU}(3)\to\mathrm{SU}(3)/T^2$: exact Milnor saturation by the adjoint $\mathbf{8}=(1,1)$ across all $\lambda > 0$ (Theorem~\ref{thm:adjoint_saturation}) versus strict quantum excess for $\mathbf{3}$, $\mathbf{6}$, and zero-triality $\mathbf{10}=\Sym^3(\C^3)$ ($\frac{9}{10} > \frac{3}{4}$).}
+\label{fig:fig2}
+\end{figure}
+
+\section{Torus--Berger Flag-Fibration Milnor Law, Constructive Adjoint Saturation, and Non-Adjoint Quantum Excess}
+\label{sec:torus_berger}
+
+We now turn to the canonical higher-rank generalization of the Berger sphere $S^1 \hookrightarrow \mathrm{SU}(2) \to \mathbb{CP}^1$: the torus flag fibration $T^{N-1} \hookrightarrow \mathrm{SU}(N) \to \mathrm{SU}(N)/T^{N-1}$, equipped with the left-invariant metric $g_\lambda$ whose orthonormal frame is $e_\alpha = T_\alpha$ (for the $N(N-1)$ roots) and $e_k = \sqrt{\lambda}\, T_k^{\mathrm{Cartan}}$ (for the $N-1$ Cartan directions, $\lambda > 0$), normalized by $\Tr_{\mathrm{fund}}(T_a T_b) = \frac{1}{2}\delta_{ab}$.
+
+\begin{theorem}[Exact All-$N$ Torus--Berger Flag-Fibration Milnor Curvature]
+\label{thm:torus_berger_milnor}
+For every $N \ge 2$ and $\lambda > 0$, the Ricci tensor of $(\mathrm{SU}(N), g_\lambda)$ is diagonal in the orthonormal basis $\{e_\alpha, e_k\}$ with exact eigenvalues
+\begin{equation}
+\label{eq:milnor_flag}
+  \Ric_{g_\lambda}(e_k^{\mathrm{Cartan}}) = \frac{N}{4\lambda} \quad (\text{mult. } N-1),
+  \qquad
+  \Ric_{g_\lambda}(e_\alpha^{\mathrm{root}}) = \frac{N+2}{4} - \frac{1}{2\lambda} \quad (\text{mult. } N(N-1)).
+\end{equation}
+In particular, $\Ric_{g_\lambda} > 0$ if and only if $\lambda > \frac{2}{N+2}$; the two branches cross uniquely at the bi-invariant metric $\lambda = 1$ ($\Ric = \frac{N}{4}$); and $\lambda_{\min}(\Ric_{g_\lambda}) = \Ric_{\mathrm{root}}(\lambda)$ for $0 < \lambda \le 1$ versus $\Ric_{\mathrm{Cartan}}(\lambda)$ for $\lambda \ge 1$ (Lean~4 Theorem~11).
+\end{theorem}
+
+\begin{proof}
+For a compact unimodular Lie group with structure constants $[e_i, e_j] = \sum_l \alpha_{ijl} e_l$ in an orthonormal basis $\{e_i\}$ where $\alpha_{ijl} = \sqrt{w_i w_j / w_l}\, f_{ijl}$ and $f_{ijl}$ is totally antisymmetric, Milnor's formula \cite[Cor.~1.2]{Milnor1976} reads
+\begin{equation}
+\label{eq:milnor_general}
+  \Ric_g(e_k) = \frac{1}{4}\sum_{i,j} \alpha_{ijk}^2 - \frac{1}{2}\sum_{i,j} \alpha_{kij}^2 - \frac{1}{2}\sum_{i,j} \alpha_{kij}\alpha_{kji}.
+\end{equation}
+In $\su(N)$ with $\Tr_{\mathrm{fund}}(T_a T_b) = \frac{1}{2}\delta_{ab}$, the bi-invariant Casimir of the adjoint representation is $\sum_{i,j} f_{ijk}^2 = N$ for every $k$.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Cartan direction $k$ ($w_k = \lambda$):} Since $[\mathfrak{h}, \mathfrak{h}] = 0$, every nonzero $f_{ijk}$ has both $i,j$ roots ($w_i = w_j = 1$). Thus $\alpha_{ijk}^2 = \lambda^{-1} f_{ijk}^2$, $\alpha_{kij}^2 = \lambda f_{kij}^2$, and $\alpha_{kij}\alpha_{kji} = -\lambda f_{kij}^2$. Substituting into \eqref{eq:milnor_general} yields $\Ric_{g_\lambda}(e_k) = \frac{1}{4}\frac{N}{\lambda} - \frac{1}{2} N\lambda + \frac{1}{2} N\lambda = \frac{N}{4\lambda}$.
+  \item \emph{Root direction $k = \alpha$ ($w_\alpha = 1$):} For a fixed root $\alpha = e_p - e_q$, the pairs $(i,j)$ with $f_{\alpha i j} \neq 0$ partition into: (i)~Cartan--root pairs (contributing $\sum_{i \in \mathfrak{h}, j \in \Phi} f_{\alpha i j}^2 = 1$, and symmetrically $\sum_{i\in\Phi, j\in\mathfrak{h}} f_{\alpha i j}^2 = 1$, total weight $2$ in $\sum_{i,j} f_{\alpha i j}^2 = N$), and (ii)~pure root--root pairs (total weight $N - 2$). For root--root pairs all weights equal $1$, contributing $\frac{1}{4}(N-2)$. For Cartan--root pairs, $\alpha_{ij\alpha}^2$ sums to $2\lambda$, $\alpha_{\alpha i j}^2$ sums to $\lambda + \lambda^{-1}$, and $\alpha_{\alpha i j}\alpha_{\alpha j i}$ sums to $-2$, contributing $\frac{1}{4}(2\lambda) - \frac{1}{2}(\lambda + \lambda^{-1}) - \frac{1}{2}(-2) = 1 - \frac{1}{2\lambda}$. Adding the two contributions gives $\Ric_{g_\lambda}(e_\alpha) = \frac{N-2}{4} + 1 - \frac{1}{2\lambda} = \frac{N+2}{4} - \frac{1}{2\lambda}$. \qedhere
+\end{itemize}
+\end{proof}
+
+A central question raised by \cite{ErikssonC14} is \emph{which} representations saturate the Quantum Milnor Law $\kappa_{\BE}^{\cb}(\mathcal{L}_{\pi, w}) \ge \lambda_{\min}(\Ric_g)$ versus exhibiting strict quantum excess. We resolve this constructively with a general algebraic saturation theorem valid for \emph{arbitrary} diagonal metrics $w_1, \dots, w_d > 0$:
+
+\begin{theorem}[Constructive Bochner--Levi-Civita Milnor Saturation]
+\label{thm:adjoint_saturation}
+Let $G$ be a compact semisimple Lie group with Killing-orthonormal basis $\{T_a\}_{a=1}^d$ ($[T_a, T_b] = i\sum_c f_{abc} T_c$, $f_{abc}$ real totally antisymmetric), let $w = (w_1, \dots, w_d) \in (0,\infty)^d$ be \emph{any} diagonal metric weights, and let $(\pi, \C^d)$ be a unitary irreducible representation with $H_a := \pi(T_a)$ and quadratic Casimir $\sum_{a=1}^d H_a^2 = C_\pi I_d$. Suppose that:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+  \item the set $\{I_d,\, H_a,\, \frac{1}{2}\{H_a, H_b\} : 1 \le a \le b \le d\}$ has $\sum_{a=1}^d H_a^2 - C_\pi I_d = 0$ as its \emph{unique} linear relation (i.e.\ $\dim \spanop\{I_d, H_a, \frac{1}{2}\{H_a, H_b\}\} = d + \binom{d+1}{2}$), and
+  \item for a direction $k \in \{1,\dots,d\}$ minimizing $\Ric_g(e_k)$, there exists a unit vector $u \in \ker(H_k)$.
+\end{enumerate}
+Then there exists $Z^{(k)} \in M_d(\C) \otimes \C^d$ whose linear map $\Phi_{Z^{(k)}} : M_d(\C) \to \C^d$ satisfies
+\begin{align}
+  \Phi_{Z^{(k)}}(I_d) &= 0, \qquad \Phi_{Z^{(k)}}(H_a) = \delta_{a,k}\, u, \label{eq:bochner_1} \\
+  \Phi_{Z^{(k)}}\!\left(\frac{1}{2}\{H_a, H_b\}\right) &= \bigl(\delta_{b,k} H_a + \delta_{a,k} H_b\bigr) u + \frac{i}{2}\,\frac{w_k(w_b - w_a)}{w_a w_b}\, f_{abk}\, u \qquad (1 \le a \le b \le d), \label{eq:bochner_2}
+\end{align}
+and this witness attains $Q_1(Z^{(k)}) = w_k > 0$ and $Q_2(Z^{(k)}) = w_k\,\Ric_g(e_k)$. Combined with the Quantum Milnor Law \cite{ErikssonC14}, this proves \textbf{exact saturation for every diagonal metric $w \in (0,\infty)^d$}:
+\begin{equation}
+\label{eq:exact_saturation}
+  \kappa_{\BE}^{\cb}\bigl(\mathcal{L}_{\pi, w}\bigr) \;=\; \lambda_{\min}\bigl(\Ric_g\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By assumption~(i), a linear map $\Phi_{Z^{(k)}} : M_d(\C) \to \C^d$ satisfying \eqref{eq:bochner_1}--\eqref{eq:bochner_2} exists if and only if the prescribed right-hand sides vanish on the single linear relation $\sum_{a=1}^d H_a^2 - C_\pi I_d = 0$. Setting $a = b$ in \eqref{eq:bochner_2}, the antisymmetric term $f_{aak}$ vanishes identically, leaving
+\[
+  \sum_{a=1}^{d} \Phi_{Z^{(k)}}(H_a^2) - C_\pi \Phi_{Z^{(k)}}(I_d) = 2 H_k u - 0 = 0
+\]
+precisely because $u \in \ker(H_k)$. Thus $Z^{(k)}$ exists. Now evaluate $Q_1$ and $Q_2$ on $Z^{(k)}$ via \eqref{eq:Da}--\eqref{eq:Q2_form}:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item $D_a(Z^{(k)}) = -\delta_{a,k} u$, so $\langle Z^{(k)}, Q_1 Z^{(k)}\rangle = w_k \|u\|^2 = w_k$.
+  \item Writing $H_b H_a = \frac{1}{2}\{H_a, H_b\} - \frac{i}{2}\sum_c f_{abc} H_c$ in \eqref{eq:Hab} and substituting \eqref{eq:bochner_1}--\eqref{eq:bochner_2}, the matrix terms $(\delta_{bk}H_a + \delta_{ak}H_b)u$ cancel \emph{identically}, leaving the pure scalar multiple of $u$:
+  \[
+    H_{ab}(Z^{(k)}) = \frac{i}{2}\left(\frac{w_k(w_b - w_a)}{w_a w_b} - 1\right) f_{abk}\, u = -\frac{i}{2}\left(1 + \frac{w_k}{w_b} - \frac{w_k}{w_a}\right) f_{abk}\, u.
+  \]
+  (Up to the sign convention of $[e_a, e_b]$, this is precisely the Milnor Levi-Civita connection coefficient $\Gamma_{ab}^k$.)
+  \item Summing $w_a w_b \|H_{ab}(Z^{(k)})\|^2$ together with the commutator term $\operatorname{Re} w_k \langle D_k, \widetilde{C}_k\rangle$ yields a pure scalar multiple of $\|u\|^2 = 1$ independent of the representation matrices $H_a$, reproducing the classical Bochner--Milnor identity $\langle Z^{(k)}, Q_2 Z^{(k)}\rangle = w_k\,\Ric_g(e_k)$ identically.
+\end{itemize}
+Hence $\kappa_{\BE}^{\cb}(\mathcal{L}_{\pi,w}) \le Q_2(Z^{(k)})/Q_1(Z^{(k)}) = \Ric_g(e_k) = \lambda_{\min}(\Ric_g)$, which together with the universal lower bound $\kappa_{\BE}^{\cb}(\mathcal{L}_{\pi,w}) \ge \lambda_{\min}(\Ric_g)$ of \cite{ErikssonC14} establishes \eqref{eq:exact_saturation}.
+\end{proof}
+
+\begin{corollary}[Adjoint Saturation vs.\ Non-Adjoint Excess on $\mathrm{SU}(3)$]
+\label{cor:su3_dichotomy}
+\mbox{}
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \emph{Adjoint saturation:} In $\ad(\su(N))$, every $H_k = \ad(T_k)$ automatically satisfies $H_k e_k = 0$ (since $[T_k, T_k] = 0$). Exact $\Q(i)$ rank and witness checks in Suite~4b certify condition~(i) and \eqref{eq:exact_saturation} on $\ad(\su(2))$ ($\mathrm{rank}\,9/10$) and $\ad(\su(3))$ ($\mathrm{rank}\,44/45$) for Torus--Berger and asymmetric diagonal weights (e.g.\ $w_a = 1 + a/5$, matching $\frac{2021119}{1108800}$ and $\frac{1241}{1400}$ identically), while numerical SVD rank inspection confirms $\mathrm{rank}\,135/136$ on $\ad(\su(4))$. In particular, on $\mathrm{SU}(3)$ we obtain $\kappa_{\BE}^{\cb}(\mathcal{L}_{\mathbf{8}, \lambda}) = \min(\frac{5}{4}-\frac{1}{2\lambda}, \frac{3}{4\lambda})$ for all $\lambda > 0$, collapsing to $-\infty$ at $\lambda=0$ by Theorem~\ref{thm:closure}.
+  \item \emph{Non-adjoint excess and refutation of the naive center/triality hypothesis:} On $\mathrm{SU}(3)$, every fundamental $\mathbf{3} = (1,0)$ has strict excess $\kappa_-(3,\lambda) > \frac{7}{6} > \frac{3}{4} \ge \lambda_{\min}(\Ric_{g_\lambda})$ for all $\lambda > 0$ (all-$N$ Lean~4 Theorem~12: $2(N^2-2N+4)-N^2 = (N-2)^2+4 \ge 4$). Moreover, Suite~5 of \texttt{verify\_zero\_float.py} certifies over $\Q(i)$ that both $\Sym^2(\C^3) = \mathbf{6}$ ($\kappa_{\mathrm{iso}} = \frac{9}{10} > \frac{3}{4}$; $\kappa_{\lambda=2} \ge \frac{1}{2} > \frac{3}{8}$; $\kappa_{\lambda=10} \ge \frac{1}{10} > \frac{3}{40}$) and the \emph{zero-triality} representation $\Sym^3(\C^3) = \mathbf{10}$ (trivial on $Z(\mathrm{SU}(3)) \cong \Z_3$, just like $\mathbf{8}$!) satisfy $\kappa_{\mathrm{iso}}(\mathbf{10}) = \frac{9}{10} > \frac{3}{4}$. Thus quantum excess over Milnor curvature is governed by extra quadratic relations in $\mathcal{S}_2(\pi)$ obstructing \eqref{eq:bochner_1}--\eqref{eq:bochner_2}, rather than merely by nontrivial central character / triality.
+\end{enumerate}
+\end{corollary}
+
+\section{Dual Machine Verification and Open Problems}
+\label{sec:verification}
+
+Every algebraic identity and finite-dimensional certificate in this paper is backed by two independent verification layers in the companion MIT repository (\url{https://github.com/lluiseriksson/universal-commutator-closure-ricci}):
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Layer 1 (Lean~4.36.0, \texttt{Init}-only):} \path{lean/UniversalCommutatorClosureRicci.lean} compiles cleanly under \texttt{lean -DwarningAsError=true} with zero Mathlib imports, zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms, proving 12 all-parameter theorems covering Theorem~\ref{thm:closure} (cross-leak negativity and $\so(N)$ anticommutator closure), Theorem~\ref{thm:suN_berger} (Sector~(d) determinant, universal bracket, 4 specializations, global dominance, large-$\lambda$ expansion), Theorem~\ref{thm:soN_3level} (all-$N$ $V_1$ and Hook rank-1 PSD squares, double phase crossing, Milnor excess $4/N$), and Theorem~\ref{thm:torus_berger_milnor} (Milnor regime split and all-$N$ fundamental excess).
+  \item \textbf{Layer 2 (Zero-float $\Q(i)$ verification):} The script \path{verify/verify_zero_float.py} (audited \path{ZERO_FLOAT_AST_CLEAN}, standard library only) executes 5 exact rational suites over $\Q(i)$ using exact Sylvester $LDL^\dagger$ PSD certification and exact linear solvers, producing the deterministic certificate \path{verify/c15_exact_certificate.json} with master digest
+  \begin{center}
+    \scriptsize\texttt{master\_sha256: ffb49de8de3fc7683ccaed9e293c6b1316899d362a1ba9acd68e18b1bd603223}
+  \end{center}
+\end{enumerate}
+
+\paragraph{Open Problems.}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Non-Hermitian / detailed-balance generalization of Theorem~\ref{thm:closure}:} Extend the universal degree-2 commutator-closure criterion to general GNS-symmetric Lindbladians $\mathcal{L}(X) = \sum_a (L_a^* X L_a - \frac{1}{2}\{L_a^* L_a, X\})$ with non-Hermitian jump operators $L_a \neq L_a^*$ and modular weights $\sigma$.
+  \item \emph{All-rank adjoint $\mathcal{S}_2$ injectivity:} Determine whether $\mu : \Sym^2(\ad(\gfrak)) \to \Sym_{\dim\gfrak}(\R)$ has kernel $\{0\}$ (unique Casimir relation in $\mathcal{S}_2$, triggering Theorem~\ref{thm:adjoint_saturation}) for all $\su(N)$ ($N \ge 5$) and all compact simple Lie algebras $\gfrak$, or whether higher-rank symmetric-square syzygies can ever obstruct exact Milnor saturation on $\ad(\gfrak)$.
+  \item \emph{Kubo--Ando entropic lifting $\mathrm{GE}_\Lambda^{\cb}$:} Determine whether the universal Cartan--Berger law (Theorem~\ref{thm:suN_berger}) and exact $4/N$ excess on $\so(N)$ (Theorem~\ref{thm:soN_3level}) persist for the operator-monotone gradient estimates $\mathrm{GE}_\Lambda^{\cb}$ of Carlen--Maas and Wirth--Zhang, directly tightening non-Abelian CMLSI constants.
+\end{enumerate}
+
+\begin{thebibliography}{12}
+\bibitem{BakryEmery1985}
+D.~Bakry and M.~\'Emery,
+\emph{Diffusions hypercontractives},
+S\'eminaire de Probabilit\'es XIX, Lecture Notes in Math.\ \textbf{1123}, Springer (1985), 177--206.
+
+\bibitem{Milnor1976}
+J.~Milnor,
+\emph{Curvatures of left invariant metrics on Lie groups},
+Adv.\ Math.\ \textbf{21} (1976), 293--329.
+
+\bibitem{Juillet2009}
+N.~Juillet,
+\emph{Geometric inequalities and generalized Ricci bounds in the Heisenberg group},
+Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2009} (2009), 2347--2373.
+
+\bibitem{BaudoinGarofalo2017}
+F.~Baudoin and N.~Garofalo,
+\emph{Curvature-dimension inequalities and Ricci lower bounds for sub-Riemannian manifolds with transverse symmetries},
+J.\ Eur.\ Math.\ Soc.\ (JEMS) \textbf{19} (2017), 151--219.
+
+\bibitem{CarlenMaas2017}
+E.~A.~Carlen and J.~Maas,
+\emph{Gradient flow and entropy inequalities for quantum Markov semigroups with detailed balance},
+J.\ Funct.\ Anal.\ \textbf{273} (2017), 1810--1869.
+
+\bibitem{GaoJungeLaRacuente2020}
+L.~Gao, M.~Junge, and N.~LaRacuente,
+\emph{Fisher information and logarithmic Sobolev inequality for matrix-valued functions},
+Ann.\ Henri Poincar\'e \textbf{21} (2020), 3409--3478.
+
+\bibitem{WirthZhang2021}
+M.~Wirth and H.~Zhang,
+\emph{Complete gradient estimates of quantum Markov semigroups},
+Commun.\ Math.\ Phys.\ \textbf{387} (2021), 761--791.
+
+\bibitem{BrannanGaoJunge2022}
+M.~Brannan, L.~Gao, and M.~Junge,
+\emph{Complete logarithmic Sobolev inequalities via Ricci curvature bounded below},
+Adv.\ Math.\ \textbf{394} (2022), 108129.
+
+\bibitem{WirthZhang2023}
+M.~Wirth and H.~Zhang,
+\emph{Curvature-dimension conditions for symmetric quantum Markov semigroups},
+Ann.\ Henri Poincar\'e \textbf{24} (2023), 717--747.
+
+\bibitem{ErikssonC14}
+L.~Eriksson,
+\emph{Exact Complete Bakry--\'Emery Curvature of Compact Lie-Algebra Lindbladians: The Quantum Milnor Law, Spin-Parity Dichotomies, and Closed-Form $\su(N)$ Spectra},
+AIRR Record \texttt{ARR-2026-7E41QKWH3P83BB30} v1 (2026), \url{https://airr.science/papers/ARR-2026-7E41QKWH3P83BB30/}.
+\end{thebibliography}
+
+\end{document}
