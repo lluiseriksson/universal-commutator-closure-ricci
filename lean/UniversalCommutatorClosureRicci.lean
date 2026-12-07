@@ -293,11 +293,16 @@ theorem torus_berger_suN_milnor_regime_split (N lam : Int) (hN : 2 ≤ N) (hlam 
     · intro h; subst h; grind
   · constructor
     · intro h
+      have heq : ((N + 2) * lam - 2) - N = (N + 2) * (lam - 1) := by grind
+      have hNpos : 0 < N + 2 := by omega
       cases Int.lt_trichotomy lam 1 with
-      | inl hlt => omega
+      | inl hlt =>
+        have hneg : (N + 2) * (1 - lam) > 0 := Int.mul_pos hNpos (by omega)
+        have : (N + 2) * (lam - 1) = -((N + 2) * (1 - lam)) := by grind
+        omega
       | inr hge =>
         cases hge with
-        | inl heq => subst heq; omega
+        | inl heq1 => subst heq1; omega
         | inr hgt => exact hgt
     · intro h
       have hpos : 0 < (N + 2) * (lam - 1) := Int.mul_pos (by omega) (by omega)

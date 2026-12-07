@@ -1425,7 +1425,7 @@ def cert_3_soN_vector_3level_and_D4_triality():
     #       -> Q1 = 6, Q2 = (15N - 42)/2 => kappa = (5N - 14)/4!
     #   - Hook V_{(2,1)} (2x2 block):
     #       h_S = (E_{01}+E_{10})(x)e_2 - (E_{02}+E_{20})(x)e_1  (symmetric in first 2)
-    #       h_A = (E_{01}-E_{10})(x)e_2 + (E_{02}-E_{20})(x)e_1 - 2(E_{12}-E_{21})(x)e_0  (antisym in first 2)
+    #       h_A = (E_{01}-E_{10})(x)e_2 - (E_{02}-E_{20})(x)e_1 - 2(E_{12}-E_{21})(x)e_0  (antisym in first 2)
     #       Wait: verify exact 2x2 generalized eigenvalue = (5N^2 - 12N - 8)/(4(N-2))!
     #   - Vector V_1 (2x2 block at e_0):
     #       v_S = sum_{j=0}^{N-1} (E_{0,j} + E_{j,0}) (x) e_j - (2/N) (I_N (x) e_0)  (or just without trace term!)
@@ -1555,7 +1555,7 @@ def cert_3_soN_vector_3level_and_D4_triality():
 
 
 # ============================================================================
-# SUITE 4: Torus-Berger Flag-Fibration Milnor Law & Constructive Adjoint Saturation (Theorem 6.1A)
+# SUITE 4: Torus-Berger Flag-Fibration Milnor Law & Constructive Adjoint Saturation (Theorem 6.2)
 # ============================================================================
 
 def milnor_ricci_exact_Q(F_low, g_norm, ws, k):
@@ -1608,7 +1608,7 @@ def cert_4_torus_berger_milnor_and_adjoint_saturation():
         milnor_checks[f"SU({N})"] = {"dim": d, "n_roots": n_roots, "all_5_lambdas_exact": True}
     results["4a_milnor_flag_fibration_exact_N2_to_4"] = milnor_checks
 
-    # 4b. CONSTRUCTIVE EXACT ADJOINT MILNOR SATURATION OVER Q(i) (Theorem 6.1A)!
+    # 4b. CONSTRUCTIVE EXACT ADJOINT MILNOR SATURATION OVER Q(i) (Theorem 6.2)!
     # For su(2) adj (d=3) and su(3) adj (d=8):
     #   1. Verify rank(span{I, H_a, {H_a, H_b}/2}) = 1 + d + d(d+1)/2 - 1 (unique Casimir relation!).
     #   2. Solve the exact Q(i) Bochner-Levi-Civita linear system for Z^{(k)} with u = e_k in ker(H_k)!
@@ -1698,7 +1698,7 @@ def cert_4_torus_berger_milnor_and_adjoint_saturation():
 
 
 # ============================================================================
-# SUITE 5: Exact SU(3) Non-Adjoint Quantum Excess: Sym^2(C^3)=6 & Sym^3(C^3)=10 (Theorem 6.1B)
+# SUITE 5: Exact SU(3) Non-Adjoint Quantum Excess: Sym^2(C^3)=6 & Sym^3(C^3)=10 (Corollary 6.3(b))
 # ============================================================================
 
 def verify_su3_symk_exact(k_sym, lam, expected_kappa=None, expected_lb=None):
