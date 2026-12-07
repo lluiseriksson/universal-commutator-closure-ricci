@@ -48,6 +48,36 @@
       },
       "1g_so4_so5_cartan_free_pass": {
         "so4_dim_S2": 11,
+        "so4_exact_full_64x64_kappa": {
+          "all_orbits_psd": true,
+          "d": 4,
+          "d_cubed": 64,
+          "exact_kappa": "1",
+          "exact_nullvector_attained_orbits": 2,
+          "max_sector_dim": 9,
+          "num_Br_orbits": 3,
+          "num_torus_sectors": 16,
+          "orbits": {
+            "(1, 0)": {
+              "block_dim": 9,
+              "exact_attained": true,
+              "multiplicity": 4,
+              "psd": true
+            },
+            "(2, 1)": {
+              "block_dim": 3,
+              "exact_attained": true,
+              "multiplicity": 8,
+              "psd": true
+            },
+            "(3, 0)": {
+              "block_dim": 1,
+              "exact_attained": false,
+              "multiplicity": 4,
+              "psd": true
+            }
+          }
+        },
         "so4_pass": true,
         "so5_dim_S2": 25,
         "so5_pass": true
@@ -83,15 +113,15 @@
       "2a_full_N3_exact_checks": {
         "N2_lam0": {
           "exact_kappa": "1",
+          "exact_nullvector_attained": true,
           "full_psd": true,
-          "matrix_dim": 8,
-          "strict_attained": true
+          "matrix_dim": 8
         },
         "N2_lam1": {
           "exact_kappa": "3/2",
+          "exact_nullvector_attained": true,
           "full_psd": true,
-          "matrix_dim": 8,
-          "strict_attained": true
+          "matrix_dim": 8
         },
         "N2_lam1_2": {
           "full_breach_hi": true,
@@ -111,15 +141,15 @@
         },
         "N3_lam0": {
           "exact_kappa": "7/6",
+          "exact_nullvector_attained": true,
           "full_psd": true,
-          "matrix_dim": 27,
-          "strict_attained": true
+          "matrix_dim": 27
         },
         "N3_lam1": {
           "exact_kappa": "11/6",
+          "exact_nullvector_attained": true,
           "full_psd": true,
-          "matrix_dim": 27,
-          "strict_attained": true
+          "matrix_dim": 27
         },
         "N3_lam1_2": {
           "full_breach_hi": true,
@@ -131,91 +161,71 @@
         },
         "N3_lam2": {
           "exact_kappa": "13/6",
+          "exact_nullvector_attained": true,
           "full_psd": true,
-          "matrix_dim": 27,
-          "strict_attained": true
+          "matrix_dim": 27
         }
       },
       "2b_sector_d_exact_all_N_2_to_6": {
         "N2_lam0": {
-          "exact_poly_match": true,
-          "scale_factor": "1/4"
+          "entry_by_entry_exact": true
         },
         "N2_lam1": {
-          "exact_poly_match": true,
-          "scale_factor": "1/4"
+          "entry_by_entry_exact": true
         },
         "N2_lam1_2": {
-          "exact_poly_match": true,
-          "scale_factor": "1/4"
+          "entry_by_entry_exact": true
         },
         "N2_lam2": {
-          "exact_poly_match": true,
-          "scale_factor": "1/4"
+          "entry_by_entry_exact": true
         },
         "N3_lam0": {
-          "exact_poly_match": true,
-          "scale_factor": "9/4"
+          "entry_by_entry_exact": true
         },
         "N3_lam1": {
-          "exact_poly_match": true,
-          "scale_factor": "9/4"
+          "entry_by_entry_exact": true
         },
         "N3_lam1_2": {
-          "exact_poly_match": true,
-          "scale_factor": "9/4"
+          "entry_by_entry_exact": true
         },
         "N3_lam2": {
-          "exact_poly_match": true,
-          "scale_factor": "9/4"
+          "entry_by_entry_exact": true
         },
         "N4_lam0": {
-          "exact_poly_match": true,
-          "scale_factor": "9"
+          "entry_by_entry_exact": true
         },
         "N4_lam1": {
-          "exact_poly_match": true,
-          "scale_factor": "9"
+          "entry_by_entry_exact": true
         },
         "N4_lam1_2": {
-          "exact_poly_match": true,
-          "scale_factor": "9"
+          "entry_by_entry_exact": true
         },
         "N4_lam2": {
-          "exact_poly_match": true,
-          "scale_factor": "9"
+          "entry_by_entry_exact": true
         },
         "N5_lam0": {
-          "exact_poly_match": true,
-          "scale_factor": "25"
+          "entry_by_entry_exact": true
         },
         "N5_lam1": {
-          "exact_poly_match": true,
-          "scale_factor": "25"
+          "entry_by_entry_exact": true
         },
         "N5_lam1_2": {
-          "exact_poly_match": true,
-          "scale_factor": "25"
+          "entry_by_entry_exact": true
         },
         "N5_lam2": {
-          "exact_poly_match": true,
-          "scale_factor": "25"
+          "entry_by_entry_exact": true
         },
         "N6_lam0": {
-          "exact_poly_match": true,
-          "scale_factor": "225/4"
+          "entry_by_entry_exact": true
         },
         "N6_lam1": {
-          "exact_poly_match": true,
-          "scale_factor": "225/4"
+          "entry_by_entry_exact": true
         },
         "N6_lam1_2": {
-          "exact_poly_match": true,
-          "scale_factor": "225/4"
+          "entry_by_entry_exact": true
         },
         "N6_lam2": {
-          "exact_poly_match": true,
-          "scale_factor": "225/4"
+          "entry_by_entry_exact": true
         }
       },
       "2c_cycle14_open_problem_3_N4_lam2": {
@@ -230,8 +240,8 @@
     "cert_3_soN_vector_3level_and_D4_triality": {
       "3a_so3_full_27x27": {
         "exact_kappa": "1/4",
-        "full_psd": true,
-        "strict_attained": true
+        "exact_nullvector_attained": true,
+        "full_psd": true
       },
       "3b_soN_O_N_5blocks_N3_to_6": {
         "N3": {
@@ -293,7 +303,43 @@
           "cartan_free_dim_S2": 64,
           "lie_isomorphism_verified": true
         },
-        "D4_cartan_free_exact_kappa": "3/2",
+        "D4_cartan_free_full_512x512_cert": {
+          "all_orbits_psd": true,
+          "d": 8,
+          "d_cubed": 512,
+          "exact_kappa": "3/2",
+          "exact_nullvector_attained_orbits": 1,
+          "max_sector_dim": 21,
+          "num_Br_orbits": 4,
+          "num_torus_sectors": 96,
+          "orbits": {
+            "(1, 0, 0, 0)": {
+              "block_dim": 21,
+              "exact_attained": true,
+              "multiplicity": 8,
+              "psd": true
+            },
+            "(1, 1, 1, 0)": {
+              "block_dim": 6,
+              "exact_attained": false,
+              "multiplicity": 32,
+              "psd": true
+            },
+            "(2, 1, 0, 0)": {
+              "block_dim": 3,
+              "exact_attained": false,
+              "multiplicity": 48,
+              "psd": true
+            },
+            "(3, 0, 0, 0)": {
+              "block_dim": 1,
+              "exact_attained": false,
+              "multiplicity": 8,
+              "psd": true
+            }
+          }
+        },
+        "D4_cartan_free_witness_exact_kappa": "3/2",
         "D4_iso_exact_kappa": "2"
       }
     },
@@ -478,47 +524,51 @@
     },
     "cert_5_su3_non_adjoint_quantum_excess": {
       "5a_su3_sym2_iso_exact_9_10": {
-        "all_sectors_psd": true,
-        "attained_sectors": 18,
+        "all_orbits_psd": true,
         "certified_kappa_or_lb": "9/10",
         "d": 6,
         "d_cubed": 216,
+        "exact_nullvector_attained": true,
         "lam": "1",
         "max_sector_dim": 19,
+        "num_S3_weyl_orbits": 8,
         "num_U1xU1_sectors": 36
       },
       "5b_su3_sym2_lam2_strict_excess": {
-        "all_sectors_psd": true,
-        "attained_sectors": 0,
+        "all_orbits_psd": true,
         "certified_kappa_or_lb": "1/2",
         "d": 6,
         "d_cubed": 216,
+        "exact_nullvector_attained": false,
         "lam": "2",
         "max_sector_dim": 19,
+        "num_S3_weyl_orbits": 8,
         "num_U1xU1_sectors": 36
       },
       "5c_su3_sym2_lam10_strict_excess": {
-        "all_sectors_psd": true,
-        "attained_sectors": 0,
+        "all_orbits_psd": true,
         "certified_kappa_or_lb": "1/10",
         "d": 6,
         "d_cubed": 216,
+        "exact_nullvector_attained": false,
         "lam": "10",
         "max_sector_dim": 19,
+        "num_S3_weyl_orbits": 8,
         "num_U1xU1_sectors": 36
       },
       "5d_su3_sym3_zero_triality_iso_exact_9_10": {
-        "all_sectors_psd": true,
-        "attained_sectors": 25,
+        "all_orbits_psd": true,
         "certified_kappa_or_lb": "9/10",
         "d": 10,
         "d_cubed": 1000,
+        "exact_nullvector_attained": true,
         "lam": "1",
         "max_sector_dim": 55,
+        "num_S3_weyl_orbits": 15,
         "num_U1xU1_sectors": 73
       }
     }
   },
-  "master_sha256": "ffb49de8de3fc7683ccaed9e293c6b1316899d362a1ba9acd68e18b1bd603223",
+  "master_sha256": "25516ba68bfa3f1a095692edaf226fa8ea2e983eff43ca0248af751991b60e1d",
   "version": "v1"
 }

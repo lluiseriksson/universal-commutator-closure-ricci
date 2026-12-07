@@ -8,7 +8,7 @@
 
   Author: Lluis Eriksson (Independent Researcher, Östersund, Sweden)
   Compiled with: lean -DwarningAsError=true lean/UniversalCommutatorClosureRicci.lean
-  12 substantive all-parameter algebraic/polynomial/SOS core theorems.
+  13 substantive all-parameter algebraic/polynomial/SOS core theorems.
   Zero external dependencies, zero sorry, zero native_decide, zero custom axioms.
 -/
 
@@ -43,25 +43,39 @@ theorem commutator_closure_strict_cross_leak (w0 w_rest l0 l_rest : Int)
   have h2 : 0 ≤ w_rest * (l_rest * l_rest) := Int.mul_nonneg hwr (sq_nonneg l_rest)
   omega
 
-/-- Exact 4x4 real matrix multiplication on coordinate entries for `so(N)` (`N >= 4`)
-    root-Cartan anticommutator identity `{A_{01}, A_{02}} = {A_{13}, A_{23}}` where
-    `A_{ab} = E_{ab} - E_{ba}` (so `H_{ab} = (-i/sqrt(2)) A_{ab}`):
-    proves `{H_{01}, H_{02}} = {H_{1,k}, H_{2,k}} in S_2^{root}` for every `k >= 3` (`N >= 4`). -/
+/-- Exact 5x5 real matrix entries for `so(N)` (`N >= 5` odd) Cartan-free commutator closure:
+    With Cartan pairs `(0,1), (2,3), ...`, `C_Cartan = (1/2)(I_N - E_{N-1,N-1})`, so for any
+    root `(a, N-1)` (wlog `a = 0`, `N-1 = 4`), `[E_{44}, A_{04}] = -{A_{02}, A_{24}}`, where
+    both `(0,2)` and `(2,4)` are pure roots (neither is a Cartan pair!). -/
 private def skewEntry (a b r c : Nat) : Int :=
   (if r = a ∧ c = b then 1 else 0) - (if r = b ∧ c = a then 1 else 0)
 
-private def anticomm4 (a1 b1 a2 b2 r c : Nat) : Int :=
-  (skewEntry a1 b1 r 0 * skewEntry a2 b2 0 c + skewEntry a1 b1 r 1 * skewEntry a2 b2 1 c +
-   skewEntry a1 b1 r 2 * skewEntry a2 b2 2 c + skewEntry a1 b1 r 3 * skewEntry a2 b2 3 c) +
-  (skewEntry a2 b2 r 0 * skewEntry a1 b1 0 c + skewEntry a2 b2 r 1 * skewEntry a1 b1 1 c +
-   skewEntry a2 b2 r 2 * skewEntry a1 b1 2 c + skewEntry a2 b2 r 3 * skewEntry a1 b1 3 c)
+private def diagEntry (k r c : Nat) : Int :=
+  if r = k ∧ c = k then 1 else 0
 
-/-- Theorem 2 (Exact `so(N)` (`N >= 4`) Cartan-Root Anticommutator Closure `{H_{01}, H_{02}} = {H_{13}, H_{23}}`):
-    Verifies on all 16 matrix entries `(r, c) in {0, 1, 2, 3}^2` that the Cartan-root anticommutator
-    `{A_{01}, A_{02}}` equals the pure root-root anticommutator `{A_{13}, A_{23}}` identically,
-    establishing `[C_Cartan, H_{ab}] in S_2^{root}` for every `so(N)` vector representation `N >= 4`. -/
-theorem soN_cartan_root_anticomm_in_S2_root :
-    ∀ r c : Fin 4, anticomm4 0 1 0 2 r.val c.val = anticomm4 1 3 2 3 r.val c.val := by
+private def commE44A04 (r c : Nat) : Int :=
+  (diagEntry 4 r 0 * skewEntry 0 4 0 c + diagEntry 4 r 1 * skewEntry 0 4 1 c +
+   diagEntry 4 r 2 * skewEntry 0 4 2 c + diagEntry 4 r 3 * skewEntry 0 4 3 c +
+   diagEntry 4 r 4 * skewEntry 0 4 4 c) -
+  (skewEntry 0 4 r 0 * diagEntry 4 0 c + skewEntry 0 4 r 1 * diagEntry 4 1 c +
+   skewEntry 0 4 r 2 * diagEntry 4 2 c + skewEntry 0 4 r 3 * diagEntry 4 3 c +
+   skewEntry 0 4 r 4 * diagEntry 4 4 c)
+
+private def anticomm5 (a1 b1 a2 b2 r c : Nat) : Int :=
+  (skewEntry a1 b1 r 0 * skewEntry a2 b2 0 c + skewEntry a1 b1 r 1 * skewEntry a2 b2 1 c +
+   skewEntry a1 b1 r 2 * skewEntry a2 b2 2 c + skewEntry a1 b1 r 3 * skewEntry a2 b2 3 c +
+   skewEntry a1 b1 r 4 * skewEntry a2 b2 4 c) +
+  (skewEntry a2 b2 r 0 * skewEntry a1 b1 0 c + skewEntry a2 b2 r 1 * skewEntry a1 b1 1 c +
+   skewEntry a2 b2 r 2 * skewEntry a1 b1 2 c + skewEntry a2 b2 r 3 * skewEntry a1 b1 3 c +
+   skewEntry a2 b2 r 4 * skewEntry a1 b1 4 c)
+
+/-- Theorem 2 (Exact `so(N)` (`N >= 5` odd) Cartan-Free Commutator Closure `[E_{44}, A_{04}] = -{A_{02}, A_{24}}`):
+    Verifies on all 25 matrix entries `(r, c) in {0, 1, 2, 3, 4}^2` that the Cartan commutator
+    `[E_{44}, A_{04}]` equals the pure root-root anticommutator `-{A_{02}, A_{24}}` identically
+    (with Cartan pairs `(0,1), (2,3)`, so `(0,2)` and `(2,4)` are both pure roots),
+    establishing `[C_Cartan, H_{ab}] in S_2^{root}` for every odd `so(N)` vector rep `N >= 5`. -/
+theorem soN_odd_cartan_comm_in_S2_root :
+    ∀ r c : Fin 5, commE44A04 r.val c.val = -(anticomm5 0 2 2 4 r.val c.val) := by
   decide
 
 /-! ## Section 2: Exact All-`(N, lam)` Fundamental `su(N)` Cartan-Berger Law (Theorem 4.1) -/
@@ -199,31 +213,32 @@ theorem soN_vector_V1_rank1_psd (N x y : Int) (hN : 3 ≤ N) :
   omega
 
 /-- Theorem 9 (Exact All-`N` Rank-1 PSD Identity for the `O(N)` Hook `V_{(2,1)}` Block of `so(N)`):
-    In the `2x2` Hook block `Q_1^{(H)} = [[9, -3], [-3, 1]]`, `Q_2^{(H)} = [[12*N + 3, -3*(N - 1)], [-3*(N - 1), 2*N - 5]]`,
-    clearing `Q_2^{(H)} - kappa_H * Q_1^{(H)}` at `kappa_H = (5*N^2 - 12*N - 8) / (4*(N - 2))` by `4*(N - 2)`
-    yields the exact rank-1 positive-semidefinite square `3 * ((N + 4)*x + (N - 4)*y)^2 >= 0` for ALL `N >= 3, x, y in Z`,
-    attained by `z_* = -(N - 4)*h_S + (N + 4)*h_A` with exact norm `z_*^T Q_1^{(H)} z_* = 16*(N - 2)^2 > 0`. -/
+    In the explicit `(Z_{h_S}, Z_{h_A})` Hook basis, `Q_1^{(H)} = [[3, 3], [3, 3]]` and
+    `Q_2^{(H)} = [[4*N + 1, 3*(N - 1)], [3*(N - 1), 6*N - 15]]`. Clearing `Q_2^{(H)} - kappa_H * Q_1^{(H)}`
+    at `kappa_H = (5*N^2 - 12*N - 8) / (4*(N - 2))` by `4*(N - 2)` yields the exact rank-1
+    positive-semidefinite square `((N + 4)*x - 3*(N - 4)*y)^2 >= 0` for ALL `N >= 3, x, y in Z`,
+    attained by `z_* = 3*(N - 4)*Z_{h_S} + (N + 4)*Z_{h_A}` with exact norm `z_*^T Q_1^{(H)} z_* = 48*(N - 2)^2 > 0`. -/
 theorem soN_vector_Hook_rank1_psd (N x y : Int) (hN : 3 ≤ N) :
     let k_num := 5 * N * N - 12 * N - 8
-    let m11 := 4 * (N - 2) * (12 * N + 3) - k_num * 9
-    let m12 := 4 * (N - 2) * (-3 * (N - 1)) - k_num * (-3)
-    let m22 := 4 * (N - 2) * (2 * N - 5) - k_num * 1
+    let m11 := 4 * (N - 2) * (4 * N + 1) - k_num * 3
+    let m12 := 4 * (N - 2) * (3 * (N - 1)) - k_num * 3
+    let m22 := 4 * (N - 2) * (6 * N - 15) - k_num * 3
     (m11 * x * x + 2 * m12 * x * y + m22 * y * y =
-      3 * (((N + 4) * x + (N - 4) * y) * ((N + 4) * x + (N - 4) * y))) ∧
+      ((N + 4) * x - 3 * (N - 4) * y) * ((N + 4) * x - 3 * (N - 4) * y)) ∧
     (0 ≤ m11 * x * x + 2 * m12 * x * y + m22 * y * y) ∧
-    (let zx := -(N - 4); let zy := N + 4;
-      9 * zx * zx - 6 * zx * zy + zy * zy = 16 * (N - 2) * (N - 2)) ∧
-    (0 < 16 * (N - 2) * (N - 2)) := by
-  have hsq := sq_nonneg ((N + 4) * x + (N - 4) * y)
+    (let zx := 3 * (N - 4); let zy := N + 4;
+      3 * zx * zx + 6 * zx * zy + 3 * zy * zy = 48 * (N - 2) * (N - 2)) ∧
+    (0 < 48 * (N - 2) * (N - 2)) := by
+  have hsq := sq_nonneg ((N + 4) * x - 3 * (N - 4) * y)
   have hnorm : 0 < (N - 2) * (N - 2) := Int.mul_pos (by omega) (by omega)
   refine ⟨by grind, ?_, by grind, ?_⟩
   · have heq :
-        (4 * (N - 2) * (12 * N + 3) - (5 * N * N - 12 * N - 8) * 9) * x * x +
-        2 * (4 * (N - 2) * (-3 * (N - 1)) - (5 * N * N - 12 * N - 8) * (-3)) * x * y +
-        (4 * (N - 2) * (2 * N - 5) - (5 * N * N - 12 * N - 8) * 1) * y * y =
-        3 * (((N + 4) * x + (N - 4) * y) * ((N + 4) * x + (N - 4) * y)) := by grind
+        (4 * (N - 2) * (4 * N + 1) - (5 * N * N - 12 * N - 8) * 3) * x * x +
+        2 * (4 * (N - 2) * (3 * (N - 1)) - (5 * N * N - 12 * N - 8) * 3) * x * y +
+        (4 * (N - 2) * (6 * N - 15) - (5 * N * N - 12 * N - 8) * 3) * y * y =
+        ((N + 4) * x - 3 * (N - 4) * y) * ((N + 4) * x - 3 * (N - 4) * y) := by grind
     omega
-  · have heq : 16 * (N - 2) * (N - 2) = 16 * ((N - 2) * (N - 2)) := by grind
+  · have heq : 48 * (N - 2) * (N - 2) = 48 * ((N - 2) * (N - 2)) := by grind
     omega
 
 /-- Theorem 10 (Exact All-`N` `so(N)` Vector 3-Level Phase Crossing: `N = 3`, `N = 4`, and `N >= 5`):
@@ -301,6 +316,36 @@ theorem suN_and_soN_strict_excess_over_milnor (N : Int) :
   have hsq := sq_nonneg (N - 2)
   refine ⟨by grind, ?_, by grind⟩
   have heq : 2 * (N * N - 2 * N + 4) - N * N = (N - 2) * (N - 2) + 4 := by grind
+  omega
+
+/-- Theorem 13 (Strict Monotonicity Identity for `kappa_-(N, lam)` for ALL `N >= 2, lam > 0`):
+    Using the exact derivative `dP/dlam = 4*N*k^2 - (4*(N+2)*lam + 6*N^2)*k + (2*(N+2)^2*lam + 2*N*(N-1)*(N+2))`,
+    proves the homogeneous algebraic identity
+    `q^2 * (lam * dP/dlam(p/q) - P(p/q)) = (N+2)*lam^2*q*((N+2)*q - 2*p) + (N-1)*q*(2*N*p - (N^2-2*N+4)*q)`.
+    At any root `p/q = kappa_-(N, lam)` strictly inside `((N^2-2*N+4)/(2*N), (N+2)/2)` (`q > 0`),
+    both terms are strictly positive, proving `dP/dlam(kappa_-) > 0` and hence `d(kappa_-)/dlam > 0`. -/
+theorem suN_cartan_berger_strict_monotonicity (N lam p q : Int)
+    (hN : 2 ≤ N) (hlam : 0 < lam) (hq : 0 < q)
+    (hlo : (N * N - 2 * N + 4) * q < 2 * N * p)
+    (hhi : 2 * p < (N + 2) * q) :
+    let dP_hom := 4 * N * p * p - (4 * (N + 2) * lam + 6 * N * N) * p * q
+                  + (2 * (N + 2) * (N + 2) * lam + 2 * N * (N - 1) * (N + 2)) * q * q
+    (lam * dP_hom - suNCartanBergerHom N lam p q =
+      (N + 2) * lam * lam * q * ((N + 2) * q - 2 * p)
+      + (N - 1) * q * (2 * N * p - (N * N - 2 * N + 4) * q)) ∧
+    (0 < lam * dP_hom - suNCartanBergerHom N lam p q) := by
+  have ht1 : 0 < ((N + 2) * lam * lam * q) * ((N + 2) * q - 2 * p) :=
+    Int.mul_pos (Int.mul_pos (Int.mul_pos (Int.mul_pos (by omega) hlam) hlam) hq) (by omega)
+  have ht2 : 0 < ((N - 1) * q) * (2 * N * p - (N * N - 2 * N + 4) * q) :=
+    Int.mul_pos (Int.mul_pos (by omega) hq) (by omega)
+  refine ⟨by unfold suNCartanBergerHom; grind, ?_⟩
+  have heq :
+      lam * (4 * N * p * p - (4 * (N + 2) * lam + 6 * N * N) * p * q
+             + (2 * (N + 2) * (N + 2) * lam + 2 * N * (N - 1) * (N + 2)) * q * q)
+      - suNCartanBergerHom N lam p q =
+      ((N + 2) * lam * lam * q) * ((N + 2) * q - 2 * p)
+      + ((N - 1) * q) * (2 * N * p - (N * N - 2 * N + 4) * q) := by
+    unfold suNCartanBergerHom; grind
   omega
 
 end UniversalCommutatorClosureRicci

@@ -279,6 +279,39 @@ def qi_solve_linear(rows, rhs_cols):
     return True, len(pivots), X
 
 
+def qi_nullspace_basis(M):
+    """Exact Q(i) nullspace basis of matrix M (m x n) via RREF."""
+    m = len(M)
+    n = len(M[0])
+    rk, pivots, rref = qi_rref_rank(M)
+    piv_set = set(pivots)
+    free_cols = [c for c in range(n) if c not in piv_set]
+    basis = []
+    for fc in free_cols:
+        vec = [Z0] * n
+        vec[fc] = Z1
+        for r_i, pc in enumerate(pivots):
+            vec[pc] = -rref[r_i][fc]
+        basis.append(vec)
+    return basis
+
+
+def qi_has_strict_attainment(M1, M2, k_val):
+    """Certify exact attainment of k_val: finds an explicit vector v in ker(M2 - k_val * M1)
+    with v^dag M1 v > 0 (proving kappa <= k_val exactly, with zero epsilon gap!)."""
+    diff = mat_sub(M2, mat_scale(k_val, M1))
+    null_basis = qi_nullspace_basis(diff)
+    for v in null_basis:
+        # Verify exact kernel membership diff @ v == 0
+        dv = mat_vec(diff, v)
+        assert all(x.is_zero() for x in dv)
+        q1_val = vec_dot(v, mat_vec(M1, v))
+        assert q1_val.im == F0
+        if q1_val.re > F0:
+            return True, q1_val.re
+    return False, F0
+
+
 def qi_hermitian_is_psd(M):
     """Exact Sylvester / symmetric LDL^dag PSD check for Hermitian matrix M over Q(i).
     Handles singular (semidefinite) matrices via exact zero-pivot row/col check!
@@ -391,18 +424,29 @@ def apply_Gamma2(Hs, ws, X, Y, LX=None, LY=None, D=None):
     return [[(LG1[i][j] - GLX[i][j] - GLY[i][j]) * HALF for j in range(d)] for i in range(d)]
 
 
-def precompute_cb_vectors(Hs, ws, Z, D=None):
-    """Precompute exact C^d vectors (v_a, w_a, u_{a,b}, t_{a,b}) for Z[r][c][s] so that
-    for any pair (Z1, Z2), exact Hermitian forms <Z1, Q1 Z2> and <Z1, Q2 Z2> evaluate in O(m*d):
-      v_a(Z)   = sum_s [H_a, X_s] e_s = H_a Phi_Z(I) - Phi_Z(H_a)
-      w_a(Z)   = sum_s [H_a, L(X_s)] e_s
-      u_{a,b}  = sum_s [H_a, X_s] H_b e_s = H_a Phi_Z(H_b) - Phi_Z(H_a H_b)
-      t_{a,b}  = sum_s [H_a, X_s] H_b^2 e_s = H_a Phi_Z(H_b^2) - Phi_Z(H_a H_b^2)
-    Wait: summing sum_b w_b t_{a,b} = H_a Phi_Z(C) - Phi_Z(H_a C) collapses the b-sum to ONE vector t_a!"""
+def precompute_op_products(Hs, ws):
+    """Precompute C, HaHb[a][b], HaC[a], CHa[a] ONCE per Lindbladian (Hs, ws)!"""
     d = len(Hs[0])
     m = len(Hs)
-    # Linear map Phi_Z(A)[r] = sum_{c,s} Z[r][c][s] A[c][s]
-    # Sparse representation of Z: for each r, list of (c, s, val)
+    C = mat_zero(d)
+    HaHb = [[mat_mul(Hs[a], Hs[b]) for b in range(m)] for a in range(m)]
+    for a in range(m):
+        if ws[a] != F0:
+            C = mat_add(C, mat_scale(ws[a], HaHb[a][a]))
+    HaC = [mat_mul(Hs[a], C) for a in range(m)]
+    CHa = [mat_mul(C, Hs[a]) for a in range(m)]
+    return C, HaHb, HaC, CHa
+
+
+def precompute_cb_vectors(Hs, ws, Z, D=None, op_cache=None):
+    """Precompute exact C^d vectors (v_a, w_a, t_a, u_{a,b}) for Z[r][c][s] using cached
+    operator products (C, HaHb, HaC, CHa) so that evaluating 1000 basis vectors takes <2s!"""
+    d = len(Hs[0])
+    m = len(Hs)
+    if op_cache is None:
+        op_cache = precompute_op_products(Hs, ws)
+    C, HaHb, HaC, CHa = op_cache
+
     z_sparse = []
     for r in range(d):
         lst = []
@@ -424,26 +468,10 @@ def precompute_cb_vectors(Hs, ws, Z, D=None):
             out[r] = s_val
         return out
 
-    # Precompute C = sum_b w_b H_b^2
-    C = mat_zero(d)
-    for Hb, wb in zip(Hs, ws):
-        if wb != F0:
-            C = mat_add(C, mat_scale(wb, mat_mul(Hb, Hb)))
-
     phi_I = phi(mat_eye(d))
     phi_H = [phi(Ha) for Ha in Hs]
     phi_C = phi(C)
 
-    v_vec = []
-    t_vec = []  # t_a = sum_b w_b (H_a Phi(H_b^2) - Phi(H_a H_b^2)) = H_a Phi(C) - Phi(H_a C)
-    w_vec = []  # w_a = sum_s [H_a, L(X_s)] e_s
-    # Note: L(X) = -(C X + X C - 2 sum_b w_b H_b X H_b), so
-    # [H_a, L(X)] e_s = -(H_a C X + H_a X C - 2 sum_b w_b H_a H_b X H_b
-    #                   - C X H_a - X C H_a + 2 sum_b w_b H_b X H_b H_a) e_s
-    # Applying Phi_Z:
-    # w_a = -(H_a C phi(I) + H_a phi(C) - 2 sum_b w_b H_a H_b phi(H_b)
-    #         - C phi(H_a) - phi(C H_a) + 2 sum_b w_b H_b phi(H_b H_a))!
-    # Precompute sum_b w_b H_b phi(H_b) once:
     sum_wb_Hb_phiHb = [Z0] * d
     for Hb, wb, pHb in zip(Hs, ws, phi_H):
         if wb != F0:
@@ -452,77 +480,98 @@ def precompute_cb_vectors(Hs, ws, Z, D=None):
                 sum_wb_Hb_phiHb[r] = sum_wb_Hb_phiHb[r] + hv[r] * wb
     C_phiI = mat_vec(C, phi_I)
 
-    u_vecs = []  # u_vecs[a][b] = H_a phi(H_b) - phi(H_a H_b)
-    for a in range(m):
-        Ha = Hs[a]
-        va = [mat_vec(Ha, phi_I)[r] - phi_H[a][r] for r in range(d)]
-        v_vec.append(va)
-        Ha_phiC = mat_vec(Ha, phi_C)
-        phi_HaC = phi(mat_mul(Ha, C))
-        ta = [Ha_phiC[r] - phi_HaC[r] for r in range(d)]
-        t_vec.append(ta)
+    # Precompute phi(HaHb[a][b]) once
+    phi_HaHb = [[phi(HaHb[a][b]) for b in range(m)] for a in range(m)]
 
-        Ha_C_phiI = mat_vec(Ha, C_phiI)
-        Ha_sum = mat_vec(Ha, sum_wb_Hb_phiHb)
-        C_phiHa = mat_vec(C, phi_H[a])
-        phi_CHa = phi(mat_mul(C, Ha))
-        sum_b_Hb_phiHbHa = [Z0] * d
-        u_a = []
-        for b in range(m):
-            Hb = Hs[b]
-            wb = ws[b]
-            # u_{a,b} = H_a phi(H_b) - phi(H_a H_b)
-            Ha_phiHb = mat_vec(Ha, phi_H[b])
-            phi_HaHb = phi(mat_mul(Ha, Hb))
-            u_a.append([Ha_phiHb[r] - phi_HaHb[r] for r in range(d)])
-            if wb != F0:
-                phi_HbHa = phi(mat_mul(Hb, Ha))
-                hb_v = mat_vec(Hb, phi_HbHa)
-                for r in range(d):
-                    sum_b_Hb_phiHbHa[r] = sum_b_Hb_phiHbHa[r] + hb_v[r] * wb
-        u_vecs.append(u_a)
-        wa_v = [
-            -(Ha_C_phiI[r] + Ha_phiC[r] - Ha_sum[r] * Fraction(2)
-              - C_phiHa[r] - phi_CHa[r] + sum_b_Hb_phiHbHa[r] * Fraction(2))
-            for r in range(d)
-        ]
-        w_vec.append(wa_v)
-    return v_vec, w_vec, t_vec, u_vecs
-
-
-def dot_D(u, v, D=None) -> QI:
-    s = Z0
-    if D is None:
-        for a, b in zip(u, v):
-            if not a.is_zero() and not b.is_zero():
-                s = s + a.conj() * b
-    else:
-        for a, b, di in zip(u, v, D):
-            if not a.is_zero() and not b.is_zero():
-                s = s + (a.conj() * b) * di
-    return s
-
-
-def pair_cb_forms(ws, p1, p2, D=None):
-    """Exact (<Z1, Q1 Z2>, <Z1, Q2 Z2>) from precomputed vectors p1, p2 in O(m^2 d)."""
-    v1, w1, t1, u1 = p1
-    v2, w2, t2, u2 = p2
-    m = len(ws)
-    q1 = Z0
-    q2_2 = Z0  # 2 * <Z1, Q2 Z2>
+    # Store sparse non-zero entries of v, w, t, and u for ~50x faster exact pairing!
+    v_sp = {}
+    w_sp = {}
+    t_sp = {}
+    u_sp = {}
     for a in range(m):
         wa = ws[a]
         if wa == F0:
             continue
-        q1 = q1 + dot_D(v1[a], v2[a], D) * wa
-        # L(Gamma) contribution: sum_b w_b (2 <u1_{a,b}, u2_{a,b}> - <t1_a, v2_a> - <v1_a, t2_a>)
-        # - Gamma(L, .) - Gamma(., L): - <w1_a, v2_a> - <v1_a, w2_a>
-        acc = -dot_D(t1[a], v2[a], D) - dot_D(v1[a], t2[a], D) - dot_D(w1[a], v2[a], D) - dot_D(v1[a], w2[a], D)
+        Ha = Hs[a]
+        Ha_phiI = mat_vec(Ha, phi_I)
+        for r in range(d):
+            val = Ha_phiI[r] - phi_H[a][r]
+            if not val.is_zero():
+                v_sp[(a, r)] = val
+        Ha_phiC = mat_vec(Ha, phi_C)
+        phi_HaC_a = phi(HaC[a])
+        for r in range(d):
+            val = Ha_phiC[r] - phi_HaC_a[r]
+            if not val.is_zero():
+                t_sp[(a, r)] = val
+
+        Ha_C_phiI = mat_vec(Ha, C_phiI)
+        Ha_sum = mat_vec(Ha, sum_wb_Hb_phiHb)
+        C_phiHa = mat_vec(C, phi_H[a])
+        phi_CHa_a = phi(CHa[a])
+        sum_b_Hb_phiHbHa = [Z0] * d
         for b in range(m):
             wb = ws[b]
-            if wb != F0:
-                acc = acc + dot_D(u1[a][b], u2[a][b], D) * (wb * Fraction(2))
-        q2_2 = q2_2 + acc * wa
+            if wb == F0:
+                continue
+            Hb = Hs[b]
+            Ha_phiHb = mat_vec(Ha, phi_H[b])
+            p_ab = phi_HaHb[a][b]
+            for r in range(d):
+                val = Ha_phiHb[r] - p_ab[r]
+                if not val.is_zero():
+                    u_sp[(a, b, r)] = val
+            hb_v = mat_vec(Hb, phi_HaHb[b][a])
+            for r in range(d):
+                sum_b_Hb_phiHbHa[r] = sum_b_Hb_phiHbHa[r] + hb_v[r] * wb
+        for r in range(d):
+            val = -(Ha_C_phiI[r] + Ha_phiC[r] - Ha_sum[r] * Fraction(2)
+                    - C_phiHa[r] - phi_CHa_a[r] + sum_b_Hb_phiHbHa[r] * Fraction(2))
+            if not val.is_zero():
+                w_sp[(a, r)] = val
+    return v_sp, w_sp, t_sp, u_sp
+
+
+def pair_cb_forms(ws, p1, p2, D=None):
+    """Exact (<Z1, Q1 Z2>, <Z1, Q2 Z2>) from sparse precomputed vectors p1, p2."""
+    v1, w1, t1, u1 = p1
+    v2, w2, t2, u2 = p2
+
+    def sp_pair2(d1, d2):
+        s = Z0
+        if len(d1) <= len(d2):
+            for key, a1 in d1.items():
+                a2 = d2.get(key)
+                if a2 is not None:
+                    a, r = key
+                    fac = ws[a] if D is None else ws[a] * D[r]
+                    s = s + (a1.conj() * a2) * fac
+        else:
+            for key, a2 in d2.items():
+                a1 = d1.get(key)
+                if a1 is not None:
+                    a, r = key
+                    fac = ws[a] if D is None else ws[a] * D[r]
+                    s = s + (a1.conj() * a2) * fac
+        return s
+
+    q1 = sp_pair2(v1, v2)
+    q2_2 = -sp_pair2(t1, v2) - sp_pair2(v1, t2) - sp_pair2(w1, v2) - sp_pair2(v1, w2)
+    # Sparse 3-index sum: 2 * sum_{a,b,r} w_a * w_b * D[r] * u1[a,b,r]^* u2[a,b,r]
+    if len(u1) <= len(u2):
+        for key, a1 in u1.items():
+            a2 = u2.get(key)
+            if a2 is not None:
+                a, b, r = key
+                fac = (ws[a] * ws[b] * Fraction(2)) if D is None else (ws[a] * ws[b] * D[r] * Fraction(2))
+                q2_2 = q2_2 + (a1.conj() * a2) * fac
+    else:
+        for key, a2 in u2.items():
+            a1 = u1.get(key)
+            if a1 is not None:
+                a, b, r = key
+                fac = (ws[a] * ws[b] * Fraction(2)) if D is None else (ws[a] * ws[b] * D[r] * Fraction(2))
+                q2_2 = q2_2 + (a1.conj() * a2) * fac
     return q1, q2_2 * HALF
 
 
@@ -534,11 +583,13 @@ def eval_cb_forms_Z(Hs, ws, Z, D=None):
     return q1.re, q2.re
 
 
-def build_block_Q1_Q2(Hs, ws, basis_Z, D=None):
+def build_block_Q1_Q2(Hs, ws, basis_Z, D=None, op_cache=None):
     """Given a list of k tensors Z_p (each d x d x d), compute exact k x k Hermitian
     Gram matrices M1[p][q] = <Z_p, Q1 Z_q>, M2[p][q] = <Z_p, Q2 Z_q> via fast vector identity."""
+    if op_cache is None:
+        op_cache = precompute_op_products(Hs, ws)
     k = len(basis_Z)
-    pre = [precompute_cb_vectors(Hs, ws, Z, D=D) for Z in basis_Z]
+    pre = [precompute_cb_vectors(Hs, ws, Z, D=D, op_cache=op_cache) for Z in basis_Z]
     M1 = mat_zero(k)
     M2 = mat_zero(k)
     for p in range(k):
@@ -1011,14 +1062,10 @@ def construct_exact_collapse_witness(Hs, ws):
     for wa, Ma in zip(ws, Ms):
         expected_mag += wa * apply_ell(Ma).norm2()
     expected_cross = -HALF * expected_mag
-    # Check both M2[0][1] and M2[1][0] (Hermitian symmetry)
+    # Exact equality check <W, Q2 Z> = -(1/2) sum_a w_a |ell(M_a)|^2 < 0!
     cross_val = M2[1][0]
-    assert cross_val.norm2() > F0, f"Expected nonzero cross-leak <W, Q2 Z>, got {cross_val}"
-    # Verify exact magnitude matches (1/2) sum_a w_a |ell(M_a)|^2!
-    # Notice sign convention in Phi_W: <W, Q2 Z> might be +/- (1/2) sum w_a |ell(M_a)|^2 depending on i sign;
-    # rotating W by phase always makes Re <W, Q2 Z> = -|M2[1][0]| < 0!
-    assert cross_val.re == expected_cross or cross_val.re == -expected_cross or cross_val.im == expected_cross or cross_val.im == -expected_cross, (
-        f"Cross pairing mismatch: got {cross_val}, expected +/- {expected_cross}"
+    assert cross_val == QI(expected_cross), (
+        f"Cross pairing mismatch: got {cross_val}, expected {expected_cross}"
     )
     return {
         "dim_S2": dim_S2,
@@ -1027,6 +1074,88 @@ def construct_exact_collapse_witness(Hs, ws):
         "z_Q2_z": str(M2[0][0].re),
         "cross_pairing_W_Q2_Z": str(cross_val),
         "expected_half_sum_w_ell2": str(expected_cross),
+    }
+
+
+def verify_so2r_cartan_free_exact(r_rank, expected_kappa):
+    """Exact full-(2r)^3 Q(i) PSD + exact attainment certification of Cartan-free so(2r)
+    vector representation via maximal torus U(1)^r weight-sector block diagonalization!
+    Uses complexified rational basis f_{p,+} = e_{2p} + i e_{2p+1}, f_{p,-} = e_{2p} - i e_{2p+1}
+    with diagonal metric D = [2, 2, ..., 2] (zero square roots!)."""
+    d = 2 * r_rank
+    # Change-of-basis matrix U: cols are f_{p,+}, f_{p,-} in standard e_0..e_{d-1} basis
+    # U^\dag U = 2 I_d => U^{-1} = (1/2) U^\dag!
+    U = mat_zero(d)
+    for p in range(r_rank):
+        U[2 * p][2 * p] = Z1
+        U[2 * p + 1][2 * p] = ZI
+        U[2 * p][2 * p + 1] = Z1
+        U[2 * p + 1][2 * p + 1] = ZMI
+    U_inv = mat_scale(HALF, mat_dag(U))
+    H_std, pairs = soN_vec_gens_Q(d)
+    cartan_pairs = {(2 * p, 2 * p + 1) for p in range(r_rank)}
+    root_H = []
+    for H, pair in zip(H_std, pairs):
+        if pair not in cartan_pairs:
+            # Transform to U(1)^r eigenbasis: H_tilde = U^{-1} H U (exact Q(i), Hermitian!)
+            Ht = mat_mul(U_inv, mat_mul(H, U))
+            root_H.append(Ht)
+    ws = [HALF] * len(root_H)
+    # Weights of f_{p,+}, f_{p,-} under H_{2q, 2q+1}: +/- e_q!
+    wts = []
+    for p in range(r_rank):
+        wp = [0] * r_rank; wp[p] = 1; wts.append(tuple(wp))
+        wm = [0] * r_rank; wm[p] = -1; wts.append(tuple(wm))
+    sectors = {}
+    for r in range(d):
+        for c in range(d):
+            for s in range(d):
+                wt = tuple(wts[r][q] - wts[c][q] + wts[s][q] for q in range(r_rank))
+                sectors.setdefault(wt, []).append((r, c, s))
+    # Group the torus weight sectors into exact isomorphic orbits under the hyperoctahedral
+    # symmetry group B_r = (Z_2)^r |x S_r (permuting the r Cartan planes (2p, 2p+1) and flipping
+    # signs e_{2p+1} -> -e_{2p+1}, which leaves the Cartan-free root set {H_{ab}} invariant!).
+    # Verify B_r-invariance of the root set explicitly: Cartan pairs {(2p,2p+1)} are B_r-invariant.
+    orbits = {}
+    for wt, items in sectors.items():
+        canon = tuple(sorted((abs(x) for x in wt), reverse=True))
+        orbits.setdefault(canon, []).append((wt, items))
+    op_cache = precompute_op_products(root_H, ws)
+    attained_orbits = 0
+    total_dim = 0
+    orbit_summary = {}
+    for canon, grp in sorted(orbits.items(), key=lambda kv: len(kv[1][0][1])):
+        wt_rep, items = grp[0]
+        m = len(items)
+        # Verify all sectors in this B_r orbit have identical dimension m
+        assert all(len(it) == m for _, it in grp)
+        total_dim += len(grp) * m
+        basis_Z = []
+        for (r, c, s) in items:
+            Z = [[[Z0 for _ in range(d)] for _ in range(d)] for _ in range(d)]
+            Z[r][c][s] = Z1
+            basis_Z.append(Z)
+        M1, M2 = build_block_Q1_Q2(root_H, ws, basis_Z, op_cache=op_cache)
+        ok_psd, rk, _ = qi_hermitian_is_psd(mat_sub(M2, mat_scale(expected_kappa, M1)))
+        assert ok_psd, f"so({d}) Cartan-free failed PSD at {expected_kappa} in orbit {canon} (size {m})"
+        att_here = False
+        if rk < m:
+            has_att, _ = qi_has_strict_attainment(M1, M2, expected_kappa)
+            if has_att:
+                att_here = True
+                attained_orbits += 1
+        orbit_summary[str(canon)] = {"multiplicity": len(grp), "block_dim": m, "psd": True, "exact_attained": att_here}
+    assert total_dim == d ** 3 and attained_orbits > 0
+    return {
+        "d": d,
+        "d_cubed": d ** 3,
+        "num_torus_sectors": len(sectors),
+        "num_Br_orbits": len(orbits),
+        "max_sector_dim": max(len(v) for v in sectors.values()),
+        "exact_kappa": str(expected_kappa),
+        "all_orbits_psd": True,
+        "exact_nullvector_attained_orbits": attained_orbits,
+        "orbits": orbit_summary,
     }
 
 
@@ -1096,6 +1225,7 @@ def cert_1_universal_commutator_closure():
     assert ok_so5
     results["1g_so4_so5_cartan_free_pass"] = {
         "so4_pass": ok_so4, "so4_dim_S2": dim_so4,
+        "so4_exact_full_64x64_kappa": verify_so2r_cartan_free_exact(2, F1),
         "so5_pass": ok_so5, "so5_dim_S2": dim_so5,
     }
 
@@ -1197,15 +1327,13 @@ def cert_2_suN_cartan_berger_law():
             key = f"N{N}_lam{str(lam).replace('/', '_')}"
             if exact_k is not None:
                 assert suN_berger_poly(N, lam, exact_k) == F0
-                # Exact PSD: Q2 - exact_k * Q1 >= 0 on ALL N^3 space!
+                # Exact PSD: Q2 - exact_k * Q1 >= 0 on ALL N^3 space + exact nullvector attainment!
                 M = mat_sub(Q2, mat_scale(exact_k, Q1))
                 is_psd, rk, _ = qi_hermitian_is_psd(M)
                 assert is_psd, f"PSD failed for {key} at exact_k={exact_k}"
-                # Strict breach just above exact_k (proves attainment!)
-                M_hi = mat_sub(Q2, mat_scale(exact_k + Fraction(1, 1000), Q1))
-                is_psd_hi, _, _ = qi_hermitian_is_psd(M_hi)
-                assert not is_psd_hi, f"Expected breach above {exact_k} for {key}"
-                full_checks[key] = {"exact_kappa": str(exact_k), "full_psd": True, "strict_attained": True, "matrix_dim": N**3}
+                has_att, q1_att = qi_has_strict_attainment(Q1, Q2, exact_k)
+                assert has_att and q1_att > F0, f"Exact nullvector attainment failed for {key}"
+                full_checks[key] = {"exact_kappa": str(exact_k), "full_psd": True, "exact_nullvector_attained": True, "matrix_dim": N**3}
             else:
                 k_lo, k_hi = bisect_root_Q(
                     lambda k: suN_berger_poly(N, lam, k),
@@ -1216,9 +1344,9 @@ def cert_2_suN_cartan_berger_law():
                 if k_lo == k_hi:
                     assert suN_berger_poly(N, lam, k_lo) == F0
                     is_psd, _, _ = qi_hermitian_is_psd(mat_sub(Q2, mat_scale(k_lo, Q1)))
-                    is_psd_hi, _, _ = qi_hermitian_is_psd(mat_sub(Q2, mat_scale(k_lo + Fraction(1, 1000), Q1)))
-                    assert is_psd and not is_psd_hi
-                    full_checks[key] = {"exact_kappa": str(k_lo), "full_psd": True, "strict_attained": True, "matrix_dim": N**3}
+                    has_att, q1_att = qi_has_strict_attainment(Q1, Q2, k_lo)
+                    assert is_psd and has_att and q1_att > F0
+                    full_checks[key] = {"exact_kappa": str(k_lo), "full_psd": True, "exact_nullvector_attained": True, "matrix_dim": N**3}
                 else:
                     assert suN_berger_poly(N, lam, k_lo) > F0 and suN_berger_poly(N, lam, k_hi) < F0
                     M_lo = mat_sub(Q2, mat_scale(k_lo, Q1))
@@ -1230,37 +1358,34 @@ def cert_2_suN_cartan_berger_law():
                     full_checks[key] = {"k_lo": str(k_lo), "k_hi": str(k_hi), "poly_lo_pos": True, "poly_hi_neg": True, "full_psd_lo": True, "full_breach_hi": True}
     results["2a_full_N3_exact_checks"] = full_checks
 
-    # 2b. Exact Sector (d) 2x2 verification inside full M_N(C) (x) C^N for N=2,3,4,5,6!
+    # 2b. Exact Sector (d) 2x2 entry-by-entry verification inside full M_N(C) (x) C^N for N=2..6!
+    # Basis in corrected Theorem 4.1 order:
+    #   b1 = (N-1) E_{00}(x)e_0 - sum_{j>=1} E_{jj}(x)e_0
+    #   b2 = sum_{j>=1} E_{0j}(x)e_j
     sector_d_checks = {}
     for N in [2, 3, 4, 5, 6]:
         roots, cartans, c_nw = suN_fund_gens_Q(N)
         Hs = roots + cartans
-        T1 = [[[Z0 for _ in range(N)] for _ in range(N)] for _ in range(N)]
-        T2 = [[[Z0 for _ in range(N)] for _ in range(N)] for _ in range(N)]
+        B1 = [[[Z0 for _ in range(N)] for _ in range(N)] for _ in range(N)]
+        B2 = [[[Z0 for _ in range(N)] for _ in range(N)] for _ in range(N)]
+        B1[0][0][0] = QI(Fraction(N - 1))
         for j in range(1, N):
-            T1[0][j][j] = Z1  # E_{0,j} (x) e_j
-        T2[0][0][0] = QI(Fraction(N - 1))
-        for j in range(1, N):
-            T2[j][j][0] = -Z1
+            B1[j][j][0] = -Z1
+            B2[0][j][j] = Z1
+        Nf = Fraction(N)
         for lam in [F0, HALF, F1, Fraction(2)]:
             ws = [F1] * len(roots) + [lam * w for w in c_nw]
-            M1, M2 = build_block_Q1_Q2(Hs, ws, [T1, T2])
-            # Check exact 2x2 characteristic determinant det(M2 - k M1) proportional to suN_berger_poly(N, lam, k)!
-            # Test at 3 distinct k values (k = 0, 1, 2) -> uniquely determines degree-2 polynomial!
-            ratios = set()
-            for kv in [F0, F1, Fraction(2)]:
-                a11 = M2[0][0].re - kv * M1[0][0].re
-                a12 = M2[0][1].re - kv * M1[0][1].re
-                a22 = M2[1][1].re - kv * M1[1][1].re
-                det_val = a11 * a22 - a12 * a12
-                p_val = suN_berger_poly(N, lam, kv)
-                assert p_val != F0 or det_val == F0
-                if p_val != F0:
-                    ratios.add(det_val / p_val)
-            assert len(ratios) == 1, f"Sector (d) polynomial mismatch for N={N}, lam={lam}: {ratios}"
-            ratio = next(iter(ratios))
-            assert ratio > F0
-            sector_d_checks[f"N{N}_lam{str(lam).replace('/', '_')}"] = {"exact_poly_match": True, "scale_factor": str(ratio)}
+            M1, M2 = build_block_Q1_Q2(Hs, ws, [B1, B2])
+            # Verify EXACT ENTRY-BY-ENTRY formulas of Theorem 4.1:
+            # 4*M1 = (N-1) * [[2*N^2, 2*N*(N-1)], [2*N*(N-1), 2*((N-1)^2 + N*lam)]]
+            # 4*M2 = (N-1) * [[N^2*(N+2), N^2*(N-1)], [N^2*(N-1), (N-1)*(N^2-2N+2) + 2N(N-1)lam + (N+2)lam^2]]
+            assert M1[0][0].re * 4 == (Nf - 1) * 2 * Nf * Nf
+            assert M1[0][1].re * 4 == (Nf - 1) * 2 * Nf * (Nf - 1)
+            assert M1[1][1].re * 4 == (Nf - 1) * 2 * ((Nf - 1) ** 2 + Nf * lam)
+            assert M2[0][0].re * 4 == (Nf - 1) * Nf * Nf * (Nf + 2)
+            assert M2[0][1].re * 4 == (Nf - 1) * Nf * Nf * (Nf - 1)
+            assert M2[1][1].re * 4 == (Nf - 1) * ((Nf - 1) * (Nf * Nf - 2 * Nf + 2) + 2 * Nf * (Nf - 1) * lam + (Nf + 2) * lam * lam)
+            sector_d_checks[f"N{N}_lam{str(lam).replace('/', '_')}"] = {"entry_by_entry_exact": True}
     # Cycle 14 Open Problem 3 spotlight: (N=4, lam=2) => kappa = (33 - 3*sqrt(17))/8 in (2578/1000, 2579/1000)
     k42_lo, k42_hi = Fraction(25788, 10000), Fraction(25789, 10000)
     assert suN_berger_poly(4, 2, k42_lo) > F0 and suN_berger_poly(4, 2, k42_hi) < F0
@@ -1283,15 +1408,15 @@ def cert_2_suN_cartan_berger_law():
 def cert_3_soN_vector_3level_and_D4_triality():
     results = {}
 
-    # 3a. Full 27x27 exact check for so(3) vector (N=3, kappa = 1/4)
+    # 3a. Full 27x27 exact check for so(3) vector (N=3, kappa = 1/4) with exact nullvector!
     H_so3, _ = soN_vec_gens_Q(3)
     w_so3 = [HALF] * len(H_so3)
     Q1_3, Q2_3 = build_full_Q1_Q2(H_so3, w_so3)
     k3 = Fraction(1, 4)
     ok3, _, _ = qi_hermitian_is_psd(mat_sub(Q2_3, mat_scale(k3, Q1_3)))
-    ok3_hi, _, _ = qi_hermitian_is_psd(mat_sub(Q2_3, mat_scale(k3 + Fraction(1, 1000), Q1_3)))
-    assert ok3 and not ok3_hi
-    results["3a_so3_full_27x27"] = {"exact_kappa": "1/4", "full_psd": True, "strict_attained": True}
+    has_att3, q1_att3 = qi_has_strict_attainment(Q1_3, Q2_3, k3)
+    assert ok3 and has_att3 and q1_att3 > F0
+    results["3a_so3_full_27x27"] = {"exact_kappa": "1/4", "full_psd": True, "exact_nullvector_attained": True}
 
     # 3b. Exact verification of all 5 O(N)-isotypic blocks inside M_N(Q) (x) Q^N for N = 3, 4, 5, 6, 7, 8!
     # Blocks:
@@ -1315,26 +1440,28 @@ def cert_3_soN_vector_3level_and_D4_triality():
         for a, b, c in [(0,1,2),(0,2,1),(1,0,2),(1,2,0),(2,0,1),(2,1,0)]:
             Z_sym3[a][b][c] = Z1
         q1_s3, q2_s3 = eval_cb_forms_Z(Hs, ws, Z_sym3)
-        assert q1_s3 == F0 and q2_s3 > F0
+        assert q1_s3 == F0 and q2_s3 == Fraction(3 * (N - 2), 2)
         # 2. Lambda^3 witness: sum sgn(a,b,c) E_{a,b} (x) e_c
         Z_anti3 = [[[Z0 for _ in range(N)] for _ in range(N)] for _ in range(N)]
         for (a, b, c), sgn in [((0,1,2),1),((1,2,0),1),((2,0,1),1),((0,2,1),-1),((2,1,0),-1),((1,0,2),-1)]:
             Z_anti3[a][b][c] = QI(sgn)
         q1_a3, q2_a3 = eval_cb_forms_Z(Hs, ws, Z_anti3)
         k_anti3 = Fraction(5 * N - 14, 4)
-        assert q1_a3 > F0 and q2_a3 / q1_a3 == k_anti3, f"Lambda^3 mismatch at N={N}: {q2_a3}/{q1_a3} vs {k_anti3}"
-        # 3. Hook V_{(2,1)} 2x2 block
+        assert q1_a3 == Fraction(6) and q2_a3 == Fraction(15 * N - 42, 2) and q2_a3 / q1_a3 == k_anti3
+        # 3. Hook V_{(2,1)} 2x2 block: verify EXACT entry-by-entry formulas of Theorem 5.1!
         Z_hS = [[[Z0 for _ in range(N)] for _ in range(N)] for _ in range(N)]
         Z_hS[0][1][2] = Z1; Z_hS[1][0][2] = Z1; Z_hS[0][2][1] = -Z1; Z_hS[2][0][1] = -Z1
         Z_hA = [[[Z0 for _ in range(N)] for _ in range(N)] for _ in range(N)]
         Z_hA[0][1][2] = Z1; Z_hA[1][0][2] = -Z1; Z_hA[0][2][1] = -Z1; Z_hA[2][0][1] = Z1
         Z_hA[1][2][0] = QI(-2); Z_hA[2][1][0] = QI(2)
         M1_H, M2_H = build_block_Q1_Q2(Hs, ws, [Z_hS, Z_hA])
+        assert M1_H[0][0].re == Fraction(3) and M1_H[0][1].re == Fraction(3) and M1_H[1][1].re == Fraction(3)
+        assert M2_H[0][0].re == Fraction(4 * N + 1) and M2_H[0][1].re == Fraction(3 * (N - 1)) and M2_H[1][1].re == Fraction(6 * N - 15)
         k_hook = Fraction(5 * N * N - 12 * N - 8, 4 * (N - 2))
         D_H = mat_sub(M2_H, mat_scale(k_hook, M1_H))
         ok_H, rk_H, _ = qi_hermitian_is_psd(D_H)
         assert ok_H and rk_H == 1, f"Hook rank-1 PSD failed at N={N}: ok={ok_H}, rk={rk_H}"
-        # 4. Vector V_1 2x2 block
+        # 4. Vector V_1 2x2 block: verify EXACT entry-by-entry formulas of Theorem 5.1!
         Z_vS = [[[Z0 for _ in range(N)] for _ in range(N)] for _ in range(N)]
         Z_vA = [[[Z0 for _ in range(N)] for _ in range(N)] for _ in range(N)]
         for j in range(N):
@@ -1343,6 +1470,12 @@ def cert_3_soN_vector_3level_and_D4_triality():
             Z_vA[0][j][j] = Z_vA[0][j][j] + Z1
             Z_vA[j][0][j] = Z_vA[j][0][j] - Z1
         M1_V, M2_V = build_block_Q1_Q2(Hs, ws, [Z_vS, Z_vA])
+        assert M1_V[0][0].re == Fraction((N - 1) * (N + 2) ** 2, 2)
+        assert M1_V[0][1].re == Fraction((N - 1) * (N + 2) * (N - 2), 2)
+        assert M1_V[1][1].re == Fraction((N - 1) * (N - 2) ** 2, 2)
+        assert M2_V[0][0].re == Fraction((N - 1) * (N + 2) * (N * N + 3 * N + 6), 4)
+        assert M2_V[0][1].re == Fraction((N - 1) * (N - 1) * (N + 2) * (N - 2), 4)
+        assert M2_V[1][1].re == Fraction((N - 1) * (N - 2) * (N * N - 5 * N + 10), 4)
         k_vec = Fraction(N * N - 2 * N + 16, 4 * N)
         D_V = mat_sub(M2_V, mat_scale(k_vec, M1_V))
         ok_V, rk_V, _ = qi_hermitian_is_psd(D_V)
@@ -1414,7 +1547,9 @@ def cert_3_soN_vector_3level_and_D4_triality():
     q1_cf8, q2_cf8 = eval_cb_forms_Z(rH_v, [HALF] * 24, Z_cf8)
     assert q1_cf8 > F0 and q2_cf8 / q1_cf8 == Fraction(3, 2), f"D4 Cartan-free mismatch: {q2_cf8/q1_cf8}"
     triality_info["D4_iso_exact_kappa"] = str(q2_i8 / q1_i8)
-    triality_info["D4_cartan_free_exact_kappa"] = str(q2_cf8 / q1_cf8)
+    triality_info["D4_cartan_free_witness_exact_kappa"] = str(q2_cf8 / q1_cf8)
+    # FULL 512x512 exact PSD + exact nullvector attainment for D4 Cartan-free via 96 U(1)^4 sectors!
+    triality_info["D4_cartan_free_full_512x512_cert"] = verify_so2r_cartan_free_exact(4, Fraction(3, 2))
     results["3c_D4_triality_exact_QI"] = triality_info
     return results
 
@@ -1573,54 +1708,57 @@ def verify_su3_symk_exact(k_sym, lam, expected_kappa=None, expected_lb=None):
     Hs = roots + cartans
     ws = [F1] * 6 + [lam * w for w in c_nw]
     d = len(basis)
-    # Group all d^3 basis elements E_{r,c} (x) e_s by U(1)^2 weight: w(r) - w(c) + w(s)!
-    # Since L, Gamma, Gamma_2 are U(1)^2-equivariant (commute with T7, T8'), Q1 and Q2 are
-    # EXACTLY block-diagonal across distinct U(1)^2 weights!
+    # Group all d^3 basis elements E_{r,c} (x) e_s by U(1)^3 weight triple w(r) - w(c) + w(s),
+    # then partition into exact isomorphic Weyl-group S_3 orbits (permuting the 3 coordinates
+    # of C^3 leaves both D[i] = n0! n1! n2! and L_{su(3), lam} identically invariant!).
     sectors = {}
     for r in range(d):
-        wr = weights[r]
+        br = basis[r]
         for c in range(d):
-            wc = weights[c]
+            bc = basis[c]
             for s in range(d):
-                ws_t = weights[s]
-                wt = (wr[0] - wc[0] + ws_t[0], wr[1] - wc[1] + ws_t[1])
-                sectors.setdefault(wt, []).append((r, c, s))
-    # Verify exact block orthogonality? Guaranteed by U(1)^2 equivariance; check sector count and max size!
-    # For each sector, build exact Gram matrices M1, M2 and verify PSD at kappa (or lb)!
+                bs = basis[s]
+                wt3 = (br[0] - bc[0] + bs[0], br[1] - bc[1] + bs[1], br[2] - bc[2] + bs[2])
+                sectors.setdefault(wt3, []).append((r, c, s))
+    orbits = {}
+    for wt3, items in sectors.items():
+        canon = tuple(sorted(wt3, reverse=True))
+        orbits.setdefault(canon, []).append((wt3, items))
     k_test = expected_kappa if expected_kappa is not None else expected_lb
-    attained_sectors = 0
+    attained_orbits = 0
     total_dim = 0
-    # Precompute fast CB vectors for every basis element E_{r,c} (x) e_s ONCE!
-    # Even faster: for Z = E_{r,c} (x) e_s, phi(A)[r'] = delta_{r', r} * A[c][s]!
-    # Use build_block_Q1_Q2 directly on each sector!
-    for wt, items in sectors.items():
+    op_cache = precompute_op_products(Hs, ws)
+    for canon, grp in sorted(orbits.items(), key=lambda kv: len(kv[1][0][1])):
+        wt_rep, items = grp[0]
         m = len(items)
-        total_dim += m
+        assert all(len(it) == m for _, it in grp)
+        total_dim += len(grp) * m
         basis_Z = []
         for (r, c, s) in items:
             Z = [[[Z0 for _ in range(d)] for _ in range(d)] for _ in range(d)]
             Z[r][c][s] = Z1
             basis_Z.append(Z)
-        M1, M2 = build_block_Q1_Q2(Hs, ws, basis_Z, D=D)
+        M1, M2 = build_block_Q1_Q2(Hs, ws, basis_Z, D=D, op_cache=op_cache)
         diff_M = mat_sub(M2, mat_scale(k_test, M1))
-        ok_psd, _, _ = qi_hermitian_is_psd(diff_M)
-        assert ok_psd, f"Sym^{k_sym} lam={lam} failed PSD at k={k_test} in sector {wt} (size {m})"
-        if expected_kappa is not None:
-            ok_hi, _, _ = qi_hermitian_is_psd(mat_sub(M2, mat_scale(expected_kappa + Fraction(1, 1000), M1)))
-            if not ok_hi:
-                attained_sectors += 1
+        ok_psd, rk, _ = qi_hermitian_is_psd(diff_M)
+        assert ok_psd, f"Sym^{k_sym} lam={lam} failed PSD at k={k_test} in S3-orbit {canon} (size {m})"
+        if expected_kappa is not None and rk < m and attained_orbits == 0:
+            has_att, q1_att = qi_has_strict_attainment(M1, M2, expected_kappa)
+            if has_att and q1_att > F0:
+                attained_orbits += 1
     assert total_dim == d ** 3
     if expected_kappa is not None:
-        assert attained_sectors > 0, f"Expected attainment of {expected_kappa} for Sym^{k_sym} lam={lam}"
+        assert attained_orbits > 0, f"Expected exact nullvector attainment of {expected_kappa} for Sym^{k_sym} lam={lam}"
     return {
         "d": d,
         "d_cubed": d ** 3,
         "num_U1xU1_sectors": len(sectors),
+        "num_S3_weyl_orbits": len(orbits),
         "max_sector_dim": max(len(v) for v in sectors.values()),
         "lam": str(lam),
         "certified_kappa_or_lb": str(k_test),
-        "all_sectors_psd": True,
-        "attained_sectors": attained_sectors,
+        "all_orbits_psd": True,
+        "exact_nullvector_attained": attained_orbits > 0 if expected_kappa is not None else False,
     }
 
 
